@@ -1,0 +1,39 @@
+[versions]
+# noinspection UnusedVersionCatalogEntry
+picocli = "4.7.7"
+
+[libraries]
+# noinspection UnusedVersionCatalogEntry
+lombok = { module = "org.projectlombok:lombok", version = "1.18.42" }
+# noinspection UnusedVersionCatalogEntry
+jackson-bom = { module = "tools.jackson:jackson-bom", version = "3.2.0" }
+# noinspection UnusedVersionCatalogEntry
+jackson-databind = { module = "tools.jackson.core:jackson-databind" }
+# noinspection UnusedVersionCatalogEntry
+picocli = { module = "info.picocli:picocli", version.ref = "picocli" }
+# noinspection UnusedVersionCatalogEntry
+picocli-codegen = { module = "info.picocli:picocli-codegen", version.ref = "picocli" }
+# noinspection UnusedVersionCatalogEntry
+junit-bom = { module = "org.junit:junit-bom", version = "6.0.1" }
+# noinspection UnusedVersionCatalogEntry
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
+# noinspection UnusedVersionCatalogEntry
+junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+# noinspection UnusedVersionCatalogEntry
+nullaway = { module = "com.uber.nullaway:nullaway", version = "0.13.4" }
+# noinspection UnusedVersionCatalogEntry
+errorprone-core = { module = "com.google.errorprone:error_prone_core", version = "2.49.0" }
+# noinspection UnusedVersionCatalogEntry
+jspecify = { module = "org.jspecify:jspecify", version = "1.0.0" }
+commons-codec = { module = "commons-codec:commons-codec", version = "1.22.1" }
+antlr = { module = "org.antlr:antlr4", version = "4.13.2" }
+
+# Gradle plugin artifacts used by the convention plugins in build-logic
+test-logger-gradle-plugin = { module = "com.adarshr:gradle-test-logger-plugin", version = "4.0.0" }
+shadow-gradle-plugin = { module = "com.gradleup.shadow:shadow-gradle-plugin", version = "9.6.1" }
+jlink-gradle-plugin = { module = "org.beryx.jlink:org.beryx.jlink.gradle.plugin", version = "3.1.4-rc" }
+errorprone-gradle-plugin = { module = "net.ltgt.errorprone:net.ltgt.errorprone.gradle.plugin", version = "5.1.0" }
+nullaway-gradle-plugin = { module = "net.ltgt.nullaway:net.ltgt.nullaway.gradle.plugin", version = "3.0.0" }
+
+[plugins]
+jmh = { id = "me.champeau.jmh", version = "0.7.3" }

@@ -32,7 +32,7 @@ jlink {
             "-XX:AOTCache=neroxis-${project.name}.aot"
         )
         val templatesDir =
-            rootDir.resolve("buildSrc").resolve("src").resolve("main").resolve("resources").resolve("templates")
+            rootDir.resolve("build-logic").resolve("src").resolve("main").resolve("resources").resolve("templates")
         unixScriptTemplate = templatesDir.resolve("unixScriptTemplate.txt")
         windowsScriptTemplate = templatesDir.resolve("windowsScriptTemplate.txt")
     }

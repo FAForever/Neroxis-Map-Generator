@@ -1,11 +1,11 @@
 plugins {
     id("com.faforever.neroxis.conventions-java")
     id("antlr")
-    id("me.champeau.jmh") version "0.7.3"
+    alias(libs.plugins.jmh)
 }
 
 dependencies {
-    antlr("org.antlr:antlr4:4.13.2")
+    antlr(libs.antlr)
 }
 
 jmh {

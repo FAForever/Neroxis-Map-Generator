@@ -1,5 +1,6 @@
 import net.ltgt.gradle.errorprone.errorprone
 import net.ltgt.gradle.nullaway.nullaway
+import org.gradle.accessors.dm.LibrariesForLibs
 
 plugins {
     `java-library`
@@ -17,28 +18,26 @@ repositories {
     mavenCentral()
 }
 
+val libs = the<LibrariesForLibs>()
+
 dependencies {
-    errorprone("com.uber.nullaway:nullaway:0.13.4")
-    errorprone("com.google.errorprone:error_prone_core:2.49.0")
+    errorprone(libs.nullaway)
+    errorprone(libs.errorprone.core)
 
-    api("org.jspecify:jspecify:1.0.0")
+    api(libs.jspecify)
 
-    val lombokVersion = "1.18.42"
-    compileOnly("org.projectlombok:lombok:$lombokVersion")
-    annotationProcessor("org.projectlombok:lombok:$lombokVersion")
+    compileOnly(libs.lombok)
+    annotationProcessor(libs.lombok)
 
-    val jacksonVersion = "3.2.0"
-    implementation(platform("tools.jackson:jackson-bom:$jacksonVersion"))
-    implementation("tools.jackson.core:jackson-databind")
+    implementation(platform(libs.jackson.bom))
+    implementation(libs.jackson.databind)
 
-    val picocliVersion = "4.7.7"
-    implementation("info.picocli:picocli:$picocliVersion")
-    annotationProcessor("info.picocli:picocli-codegen:$picocliVersion")
+    implementation(libs.picocli)
+    annotationProcessor(libs.picocli.codegen)
 
-    val junitVersion = "6.0.1"
-    testImplementation(platform("org.junit:junit-bom:$junitVersion"))
-    testImplementation("org.junit.jupiter:junit-jupiter")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    testImplementation(platform(libs.junit.bom))
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit.platform.launcher)
 }
 
 nullaway {
