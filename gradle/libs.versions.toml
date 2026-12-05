@@ -36,4 +36,4 @@ errorprone-gradle-plugin = { module = "net.ltgt.errorprone:net.ltgt.errorprone.g
 nullaway-gradle-plugin = { module = "net.ltgt.nullaway:net.ltgt.nullaway.gradle.plugin", version = "3.0.0" }
 
 [plugins]
-jmh = { id = "me.champeau.jmh", version = "0.7.3" }
+jmh = { id = "me.champeau.jmh", version = "0.7.4" }
