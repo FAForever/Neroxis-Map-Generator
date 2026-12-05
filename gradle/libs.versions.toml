@@ -20,7 +20,7 @@ junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
 # noinspection UnusedVersionCatalogEntry
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
 # noinspection UnusedVersionCatalogEntry
-nullaway = { module = "com.uber.nullaway:nullaway", version = "0.13.4" }
+nullaway = { module = "com.uber.nullaway:nullaway", version = "0.14.4" }
 # noinspection UnusedVersionCatalogEntry
 errorprone-core = { module = "com.google.errorprone:error_prone_core", version = "2.49.0" }
 # noinspection UnusedVersionCatalogEntry
