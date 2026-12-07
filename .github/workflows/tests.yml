@@ -8,6 +8,8 @@ on:
     branches: [ develop ]
   pull_request:
     branches: [ develop ]
+  merge_group:
+    branches: [ develop ]
 
 jobs:
   build:
