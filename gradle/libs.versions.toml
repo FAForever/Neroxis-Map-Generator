@@ -6,7 +6,7 @@ picocli = "4.7.7"
 # noinspection UnusedVersionCatalogEntry
 lombok = { module = "org.projectlombok:lombok", version = "1.18.48" }
 # noinspection UnusedVersionCatalogEntry
-jackson-bom = { module = "tools.jackson:jackson-bom", version = "3.2.0" }
+jackson-bom = { module = "tools.jackson:jackson-bom", version = "3.3.0" }
 # noinspection UnusedVersionCatalogEntry
 jackson-databind = { module = "tools.jackson.core:jackson-databind" }
 # noinspection UnusedVersionCatalogEntry
