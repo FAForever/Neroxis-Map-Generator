@@ -31,7 +31,7 @@ antlr = { module = "org.antlr:antlr4", version = "4.13.2" }
 # Gradle plugin artifacts used by the convention plugins in build-logic
 test-logger-gradle-plugin = { module = "com.adarshr:gradle-test-logger-plugin", version = "4.0.0" }
 shadow-gradle-plugin = { module = "com.gradleup.shadow:shadow-gradle-plugin", version = "9.6.1" }
-jlink-gradle-plugin = { module = "org.beryx.jlink:org.beryx.jlink.gradle.plugin", version = "3.1.4-rc" }
+jlink-gradle-plugin = { module = "org.beryx.jlink:org.beryx.jlink.gradle.plugin", version = "4.2.0" }
 errorprone-gradle-plugin = { module = "net.ltgt.errorprone:net.ltgt.errorprone.gradle.plugin", version = "5.2.0" }
 nullaway-gradle-plugin = { module = "net.ltgt.nullaway:net.ltgt.nullaway.gradle.plugin", version = "3.3.0" }
 
