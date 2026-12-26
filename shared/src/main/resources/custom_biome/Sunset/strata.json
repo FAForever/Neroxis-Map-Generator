@@ -1,0 +1,12 @@
+{
+  "strata": [
+    {"texture": "Evergreen2/Layers/EG_Grass002", "color": "3f4626", "tilt": 13, "roughness": 0.88, "tileSize": 14, "previewColor": "3f4626"},
+    {"texture": "Paradise/Layers/Grass000", "color": "3a421f", "tilt": 13, "roughness": 0.84, "tileSize": 12, "previewColor": "3a421f"},
+    {"texture": "Evergreen2/Layers/EvRock007", "color": "443c34", "tilt": 31, "roughness": 0.6, "tileSize": 18, "previewColor": "463e35"},
+    {"texture": "Evergreen/Layers/RockLight", "color": "3c3a28", "tilt": 26, "roughness": 0.74, "tileSize": 14, "previewColor": "3d3b29"},
+    {"texture": "Evergreen2/Layers/EG_Gravel2", "color": "42402a", "tilt": 26, "roughness": 0.7, "tileSize": 9, "previewColor": "44422c"},
+    {"texture": "Paradise/Layers/SandMed", "color": "54493a", "tilt": 16, "roughness": 0.72, "tileSize": 14, "previewColor": "54493a"},
+    {"texture": "Paradise/Layers/Dirt000", "color": "4c4135", "tilt": 17, "roughness": 0.52, "tileSize": 12, "previewColor": "4c4135"}
+  ],
+  "terrainTypes": [83, 83, 159, 82, 81, 81, 221, 223]
+}

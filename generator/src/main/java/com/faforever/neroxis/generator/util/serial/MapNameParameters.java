@@ -12,7 +12,8 @@ public record MapNameParameters(
         int spawnCount,
         int mapSize,
         int numTeams,
-        Mode mode
+        Mode mode,
+        boolean advancedTextures
 ) implements SizeSpawnParameters {
 
     public MapNameParameters {
@@ -35,6 +36,10 @@ public record MapNameParameters(
         }
     }
 
+    public MapNameParameters(long seed, int spawnCount, int mapSize, int numTeams, Mode mode) {
+        this(seed, spawnCount, mapSize, numTeams, mode, false);
+    }
+
     public boolean allowDebug() {
         return mode instanceof Casual;
     }
@@ -55,7 +60,8 @@ public record MapNameParameters(
                Spawns: %d
                Map Size: %d
                Num Teams: %d
-               %s""".formatted(seed, spawnCount, mapSize, numTeams, mode);
+               %s""".formatted(seed, spawnCount, mapSize, numTeams, mode) +
+               (advancedTextures ? "\nAdvanced Textures" : "");
     }
 
     public sealed interface Mode {}

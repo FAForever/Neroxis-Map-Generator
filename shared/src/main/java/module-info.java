@@ -9,6 +9,7 @@ module com.faforever.neroxis.shared {
     exports com.faforever.neroxis.exporter;
     exports com.faforever.neroxis.importer;
     exports com.faforever.neroxis.util;
+    exports com.faforever.neroxis.util.dds;
     exports com.faforever.neroxis.biomes;
     exports com.faforever.neroxis.map.placement;
     exports com.faforever.neroxis.util.serial.biome;

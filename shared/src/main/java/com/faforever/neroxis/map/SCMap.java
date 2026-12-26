@@ -118,7 +118,10 @@ public class SCMap {
      * What the water reflects, one picture for each side of a cube
      */
     private int @Nullable [][] skyCube;
-    private @Nullable Path texturePack;
+    /**
+     * Files with the textures of the strata by name
+     */
+    private @Nullable Map<String, byte[]> stratumTextures;
     private int cartographicContourInterval = 100;
     private int cartographicDeepWaterColor = new Color(71, 140, 181).getRGB();
     private int cartographicMapContourColor = new Color(0, 0, 0).getRGB();

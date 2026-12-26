@@ -1,0 +1,12 @@
+{
+  "strata": [
+    {"texture": "Paradise/Layers/SandMed", "color": "867255", "tilt": 17, "roughness": 0.86, "tileSize": 16, "previewColor": "867255"},
+    {"texture": "NewRealms/Layers/gravel_03", "color": "7e6448", "tilt": 19, "roughness": 0.82, "tileSize": 20, "previewColor": "7f6448"},
+    {"texture": "Desert/Layers/Des_Rock01", "color": "684f39", "tilt": 31, "roughness": 0.62, "tileSize": 18, "previewColor": "6b513b"},
+    {"texture": "Desert/Layers/Des_Rock", "color": "765c43", "tilt": 25, "roughness": 0.74, "tileSize": 16, "previewColor": "775e45"},
+    {"texture": "Desert/Layers/Des_Gravel", "color": "715e46", "tilt": 32, "roughness": 0.74, "tileSize": 9, "previewColor": "756149"},
+    {"texture": "Paradise/Layers/Sand000", "color": "928266", "tilt": 13, "roughness": 0.7, "tileSize": 8, "previewColor": "928266"},
+    {"texture": "Desert/Layers/Des_SandWet", "color": "70624c", "tilt": 15, "roughness": 0.52, "tileSize": 10, "previewColor": "70624c"}
+  ],
+  "terrainTypes": [8, 7, 150, 150, 7, 40, 221, 223]
+}

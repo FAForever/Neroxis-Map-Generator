@@ -1,6 +1,7 @@
 package com.faforever.neroxis.generator;
 
 import com.faforever.neroxis.biomes.BiomeName;
+import com.faforever.neroxis.biomes.Biomes;
 import com.faforever.neroxis.cli.DebugMixin;
 import com.faforever.neroxis.cli.OutputFolderMixin;
 import com.faforever.neroxis.cli.VersionProvider;
@@ -15,6 +16,8 @@ import com.faforever.neroxis.generator.cli.SpecifiedOptions;
 import com.faforever.neroxis.generator.cli.StyleOptions;
 import com.faforever.neroxis.generator.cli.TopLevelOptions;
 import com.faforever.neroxis.generator.cli.VisibilityOptions;
+import com.faforever.neroxis.generator.texture.GameTextures;
+import com.faforever.neroxis.generator.texture.StratumTextures;
 import com.faforever.neroxis.generator.util.serial.GeneratedMapNameEncoder;
 import com.faforever.neroxis.generator.util.serial.GeneratorParseOutput;
 import com.faforever.neroxis.generator.util.serial.MapNameParameters;
@@ -32,6 +35,7 @@ import com.faforever.neroxis.util.DebugUtil;
 import com.faforever.neroxis.util.FileUtil;
 import com.faforever.neroxis.util.MathUtil;
 import com.faforever.neroxis.util.SymmetrySelector;
+import com.faforever.neroxis.util.serial.biome.StratumRecipes;
 import com.faforever.neroxis.util.vector.Vector2;
 import org.jspecify.annotations.Nullable;
 import picocli.CommandLine;
@@ -44,6 +48,7 @@ import java.nio.file.Path;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -104,8 +109,8 @@ public class MapGeneratorCommand implements Callable<Integer> {
     private VisualizeMixin visualizeMixin = new VisualizeMixin();
     @Option(names = "--preview-path", order = 10000, description = "Folder to save the map previews to")
     private @Nullable Path previewFolder;
-    @Option(names = "--texture-pack", order = 10001, description = "Folder with height mapped textures per biome. Textures the map for the Terrain402 shader. Not part of the map name, so the same option is needed to recreate the map")
-    private @Nullable Path texturePack;
+    @Option(names = "--game-path", order = 10001, description = "Folder of the game or of the FAF game files, can be given several times. Maps with advanced textures are textured with what is in env.scd and env.nx2 there")
+    private List<Path> gamePaths = new ArrayList<>();
     @CommandLine.Mixin
     private OutputFolderMixin outputFolderMixin = new OutputFolderMixin();
 
@@ -120,12 +125,10 @@ public class MapGeneratorCommand implements Callable<Integer> {
         return commandLine.execute(args);
     }
 
+    /**
+     * The result only depends on the parameters, which are what the name of a map stands for
+     */
     static GenerationResults generate(MapNameParameters mapNameParameters, boolean debug, boolean visualize) {
-        return generate(mapNameParameters, debug, visualize, null);
-    }
-
-    static GenerationResults generate(MapNameParameters mapNameParameters, boolean debug, boolean visualize,
-                                      @Nullable Path texturePack) {
         RandomGenerator.SplittableGenerator random = mapNameParameters.createRandom();
         MapStyle mapStyle;
         if (mapNameParameters.mode() instanceof MapNameParameters.Casual(_, MapStyle specifiedMapStyle) &&
@@ -171,7 +174,7 @@ public class MapGeneratorCommand implements Callable<Integer> {
         GenerationResults generationResults = MapGenerator.generate(generatorParameters, random.split(),
                                                                     debug && mapNameParameters.allowDebug(),
                                                                     visualize && mapNameParameters.allowDebug(),
-                                                                    texturePack);
+                                                                    mapNameParameters.advancedTextures());
         SCMap map = generationResults.map();
 
         StringBuilder descriptionBuilder = new StringBuilder();
@@ -336,10 +339,18 @@ public class MapGeneratorCommand implements Callable<Integer> {
                 break;
             }
 
+            if (mapNameParameters.advancedTextures() && gamePaths.isEmpty()) {
+                throw new CommandLine.ParameterException(spec.commandLine(),
+                                                         "Maps with advanced textures need --game-path");
+            }
+
             System.out.println(GeneratedMapNameEncoder.encode(mapNameParameters));
 
             GenerationResults generationResults = generate(mapNameParameters, debugMixin.isDebug(),
-                                                           visualizeMixin.isVisualize(), texturePack);
+                                                           visualizeMixin.isVisualize());
+            if (mapNameParameters.advancedTextures()) {
+                addStratumTextures(generationResults);
+            }
 
             save(generationResults, mapNameParameters, outputFolderMixin.getOutputPath(), debugMixin.isDebug());
 
@@ -349,6 +360,15 @@ public class MapGeneratorCommand implements Callable<Integer> {
         }
 
         return 0;
+    }
+
+    private void addStratumTextures(GenerationResults generationResults) throws IOException {
+        long startTime = System.currentTimeMillis();
+        try (GameTextures gameTextures = new GameTextures(gamePaths)) {
+            StratumRecipes recipes = Biomes.loadStratumRecipes(generationResults.biomeName());
+            generationResults.map().setStratumTextures(StratumTextures.create(recipes, gameTextures));
+        }
+        System.out.printf("Stratum textures done: %d ms\n", System.currentTimeMillis() - startTime);
     }
 
     MapNameParameters createMapNameParameters() {
@@ -387,7 +407,8 @@ public class MapGeneratorCommand implements Callable<Integer> {
                                                                                                 generationOptions)) : new MapNameParameters.Competitive(
                 Instant.now().getEpochSecond(), visibility);
 
-        return new MapNameParameters(seed, spawnCount, mapSize, numTeams, mode);
+        return new MapNameParameters(seed, spawnCount, mapSize, numTeams, mode,
+                                     specifiedOptions.isAdvancedTextures());
     }
 
     private void checkParameters(SpecifiedOptions specifiedOptions) {

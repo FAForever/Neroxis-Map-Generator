@@ -1,0 +1,12 @@
+{
+  "strata": [
+    {"texture": "Paradise/Layers/Dirt000", "color": "4c402e", "tilt": 20, "roughness": 0.86, "tileSize": 14, "previewColor": "4c402e"},
+    {"texture": "NewRealms/Layers/gravel_01", "color": "463f32", "tilt": 21, "roughness": 0.82, "tileSize": 12, "previewColor": "463f32"},
+    {"texture": "Evergreen2/Layers/EvRock007", "color": "303231", "tilt": 31, "roughness": 0.6, "tileSize": 18, "previewColor": "313332"},
+    {"texture": "Paradise/Layers/Rock001", "color": "3d3b32", "tilt": 26, "roughness": 0.72, "tileSize": 14, "previewColor": "3e3c33"},
+    {"texture": "Evergreen2/Layers/EG_Gravel2", "color": "474134", "tilt": 32, "roughness": 0.7, "tileSize": 9, "previewColor": "4a4336"},
+    {"texture": "Paradise/Layers/Sand000", "color": "5c5543", "tilt": 14, "roughness": 0.7, "tileSize": 8, "previewColor": "5c5543"},
+    {"texture": "Evergreen/Layers/RockMed", "color": "4e4b3d", "tilt": 17, "roughness": 0.52, "tileSize": 10, "previewColor": "4e4b3d"}
+  ],
+  "terrainTypes": [7, 8, 156, 156, 7, 8, 221, 223]
+}

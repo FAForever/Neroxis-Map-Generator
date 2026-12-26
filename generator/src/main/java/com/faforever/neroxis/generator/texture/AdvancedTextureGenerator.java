@@ -15,7 +15,7 @@ import com.faforever.neroxis.mask.Vector4Mask;
 import com.faforever.neroxis.util.DebugUtil;
 import com.faforever.neroxis.util.serial.biome.LightingSettings;
 import com.faforever.neroxis.util.serial.biome.SkyStyles.SkyStyle;
-import com.faforever.neroxis.util.serial.biome.TerrainMaterials;
+import com.faforever.neroxis.util.serial.biome.StratumRecipes;
 import com.faforever.neroxis.util.serial.biome.WaterSettings;
 import com.faforever.neroxis.util.vector.Vector3;
 import com.faforever.neroxis.util.vector.Vector4;
@@ -80,7 +80,7 @@ public class AdvancedTextureGenerator extends TextureGenerator {
     private SymmetrySettings terrainSymmetry;
     private float @Nullable [][] coverage;
 
-    public AdvancedTextureGenerator(Biome original, TerrainMaterials materials, List<SkyStyle> skies) {
+    public AdvancedTextureGenerator(Biome original, StratumRecipes recipes, List<SkyStyle> skies) {
         this.skies = skies;
         LightingSettings light = original.lightingSettings();
         // Terrain4xx has no use for a specular color and reads the height transition from it instead
@@ -89,7 +89,9 @@ public class AdvancedTextureGenerator extends TextureGenerator {
                                                               light.shadowFillColor(),
                                                               new Vector4(HEIGHT_TRANSITION, 0, 0, 0), light.bloom(),
                                                               light.fogColor(), light.fogStart(), light.fogEnd());
-        advancedBiome = new Biome(original.name(), materials, original.propMaterials(), original.decalMaterials(),
+        advancedBiome = new Biome(original.name(),
+                                  StratumTextures.createMaterials(recipes, original.terrainMaterials()),
+                                  original.propMaterials(), original.decalMaterials(),
                                   original.waterSettings(), advancedLight);
     }
 

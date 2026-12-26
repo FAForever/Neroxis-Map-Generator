@@ -19,6 +19,7 @@ import com.faforever.neroxis.util.vector.Vector2;
 import com.faforever.neroxis.util.vector.Vector3;
 import com.faforever.neroxis.util.vector.Vector4;
 import org.jspecify.annotations.NullUnmarked;
+import org.jspecify.annotations.Nullable;
 
 import javax.imageio.ImageIO;
 import java.awt.Graphics;
@@ -41,8 +42,7 @@ import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.util.List;
-import java.util.Objects;
-import java.util.stream.Stream;
+import java.util.Map;
 
 import static com.faforever.neroxis.map.SCMap.PBR_SHADER_NAME;
 import static com.faforever.neroxis.util.EndianSwapper.swap;
@@ -348,29 +348,30 @@ public class SCMapExporter {
     }
 
     /**
-     * Copies the strata that belong to the map and writes the map wide textures. Imported maps have neither, their
-     * textures stay where they are
+     * Writes the textures that belong to the map. Imported maps have none, theirs stay where they are
      */
     public static void exportAdvancedTextures(Path folderPath, SCMap map) throws IOException {
-        Path texturePack = map.getTexturePack();
-        if (texturePack == null) {
-            return;
-        }
         Path layers = folderPath.resolve("env").resolve("layers");
         Files.createDirectories(layers);
-        try (Stream<Path> files = Files.list(texturePack.resolve("layers"))) {
-            for (Path file : files.toList()) {
-                Files.copy(file, layers.resolve(file.getFileName().toString()), StandardCopyOption.REPLACE_EXISTING);
+        Map<String, byte[]> stratumTextures = map.getStratumTextures();
+        if (stratumTextures != null) {
+            for (Map.Entry<String, byte[]> texture : stratumTextures.entrySet()) {
+                Files.write(layers.resolve(texture.getKey()), texture.getValue());
             }
         }
-        // After the pack, so none of its files can replace what was made for this map
-        ImageUtil.writeMipMappedDDS(Objects.requireNonNull(map.getMapInfoTexture()), layers.resolve(MAP_INFO_DDS));
-        ImageUtil.writeMipMappedDDS(Objects.requireNonNull(map.getMapNormalTexture()), layers.resolve(MAP_NORMAL_DDS));
-        ImageUtil.writeMipMappedDDS(Objects.requireNonNull(map.getMapTintTexture()), layers.resolve(MAP_TINT_DDS));
+        writeIfPresent(map.getMapInfoTexture(), layers.resolve(MAP_INFO_DDS));
+        writeIfPresent(map.getMapNormalTexture(), layers.resolve(MAP_NORMAL_DDS));
+        writeIfPresent(map.getMapTintTexture(), layers.resolve(MAP_TINT_DDS));
 
         int[][] skyCube = map.getSkyCube();
         if (skyCube != null) {
             ImageUtil.writeCubeDDS(skyCube, layers.resolve(SCMap.SKY_CUBE_DDS));
+        }
+    }
+
+    private static void writeIfPresent(@Nullable BufferedImage texture, Path path) throws IOException {
+        if (texture != null) {
+            ImageUtil.writeMipMappedDDS(texture, path);
         }
     }
 

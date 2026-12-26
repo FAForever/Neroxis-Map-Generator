@@ -13,6 +13,7 @@ import org.jspecify.annotations.NullMarked;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -131,5 +132,20 @@ public class GeneratedMapNameEncoderTest {
         MapNameParameters mapNameParameters = new MapNameParameters(0L, 6, 512, 2,
                                                                     new MapNameParameters.Competitive(1L, visibility));
         assertMapNameParametersEncodable(mapNameParameters);
+    }
+
+    @Test
+    public void testAdvancedTextures() {
+        for (MapNameParameters.Mode mode : new MapNameParameters.Mode[]{
+                new MapNameParameters.Casual(null, null), new MapNameParameters.Casual(Symmetry.POINT2, null),
+                new MapNameParameters.Casual(null, MapStyle.Predefined.VALLEY),
+                new MapNameParameters.Competitive(1, Visibility.BLIND)}) {
+            MapNameParameters plain = new MapNameParameters(5L, 6, 512, 2, mode);
+            MapNameParameters advanced = new MapNameParameters(5L, 6, 512, 2, mode, true);
+
+            assertEquals(GeneratedMapNameEncoder.encode(plain) + "_adv", GeneratedMapNameEncoder.encode(advanced));
+            assertEquals(plain, GeneratedMapNameEncoder.decode(GeneratedMapNameEncoder.encode(plain)));
+            assertEquals(advanced, GeneratedMapNameEncoder.decode(GeneratedMapNameEncoder.encode(advanced)));
+        }
     }
 }

@@ -33,16 +33,8 @@ import com.faforever.neroxis.map.Symmetry;
 import com.faforever.neroxis.map.SymmetrySettings;
 import com.faforever.neroxis.map.placement.SpawnPlacer;
 import com.faforever.neroxis.util.DebugUtil;
-import com.faforever.neroxis.util.FileUtil;
 import com.faforever.neroxis.util.Pipeline;
-import com.faforever.neroxis.util.serial.biome.TerrainMaterials;
-import org.jspecify.annotations.Nullable;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.UncheckedIOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -57,7 +49,7 @@ public class MapGenerator {
 
     static GenerationResults generate(GeneratorParameters generatorParameters,
                                       RandomGenerator.SplittableGenerator random, boolean debug, boolean visualize,
-                                      @Nullable Path texturePack) {
+                                      boolean advancedTextures) {
         Predicate<HasParameterConstraints> constraintsMatchPredicate = hasConstraints -> hasConstraints.parameterConstraints()
                                                                                                        .matches(
                                                                                                                generatorParameters);
@@ -121,8 +113,9 @@ public class MapGenerator {
         }
         TerrainGenerator actualTerrainGenerator = terrainGenerator;
 
-        TextureGenerator textureGenerator = texturePack != null ?
-                createAdvancedTextureGenerator(map, biomeName, texturePack) : switch (biomeName) {
+        TextureGenerator textureGenerator = advancedTextures ?
+                new AdvancedTextureGenerator(map.getBiome(), Biomes.loadStratumRecipes(biomeName),
+                                             Biomes.loadSkies(biomeName)) : switch (biomeName) {
             case BRIMSTONE -> new BrimstoneTextureGenerator();
             case DESERT -> new DesertTextureGenerator();
             case EARLYAUTUMN -> new EarlyAutumnTextureGenerator();
@@ -170,7 +163,7 @@ public class MapGenerator {
         CompletableFuture<Void> propsFuture = resourcesFuture.thenRunAsync(propGenerator::placeProps,
                                                                            PLACEMENT_EXECUTOR);
         // Advanced textures show ways between resources and the soil below trees
-        CompletableFuture<Void> texturesReady = texturePack != null ? propsFuture :
+        CompletableFuture<Void> texturesReady = advancedTextures ? propsFuture :
                 CompletableFuture.completedFuture(null);
         CompletableFuture<Void> textureFuture = texturesReady.thenRunAsync(textureGenerator::setTextures,
                                                                            PLACEMENT_EXECUTOR);
@@ -191,18 +184,6 @@ public class MapGenerator {
         return new GenerationResults(map, symmetrySettings, terrainStyle, propStyle, biomeName, resourceStyle,
                                      terrainPipelineEntries,
                                      placementPipelineEntries);
-    }
-
-    private static TextureGenerator createAdvancedTextureGenerator(SCMap map, BiomeName biomeName, Path texturePack) {
-        Path biomePack = texturePack.resolve(biomeName.getFolderName());
-        map.setTexturePack(biomePack);
-        try (InputStream materials = Files.newInputStream(biomePack.resolve("materials.json"))) {
-            return new AdvancedTextureGenerator(map.getBiome(),
-                                                FileUtil.deserialize(materials, TerrainMaterials.class),
-                                                Biomes.loadSkies(biomeName));
-        } catch (IOException e) {
-            throw new UncheckedIOException("No textures for %s in %s".formatted(biomeName, texturePack), e);
-        }
     }
 
     private static float getSpawnSeparation(GeneratorParameters generatorParameters, RandomGenerator random) {
