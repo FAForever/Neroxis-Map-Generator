@@ -435,7 +435,8 @@ public class AdvancedTextureGenerator extends TextureGenerator {
         ValueNoise noise = new ValueNoise(seed * 17 + 3);
         MapSymmetry symmetry = symmetry();
         float toUnits = (float) terrain.mapSize / size;
-        int step = detailedSize / size;
+        // Not a whole number for every map size, 640 units have 1920 and 1280 pixels
+        float toDetailed = (float) detailedSize / size;
         forEachRow(size, y -> {
             for (int x = 0; x < size; x++) {
                 float mapX = (x + 0.5f) * toUnits;
@@ -463,8 +464,8 @@ public class AdvancedTextureGenerator extends TextureGenerator {
                 float cliff = terrain.sample(layers[Layer.CLIFF.ordinal()], mapX, mapY);
                 float beach = terrain.sample(layers[Layer.BEACH.ordinal()], mapX, mapY);
                 // What the eroded surface adds to the heightmap: furrows collect dirt, ribs are worn bare
-                int center = Math.min(detailedSize - 1, y * step + step / 2) * detailedSize
-                             + Math.min(detailedSize - 1, x * step + step / 2);
+                int center = Math.min(detailedSize - 1, (int) ((y + 0.5f) * toDetailed)) * detailedSize
+                             + Math.min(detailedSize - 1, (int) ((x + 0.5f) * toDetailed));
                 float furrow = Math.min(1, Math.max(-1, detailed[center] - height));
 
                 float brightness = 1.02f + 0.2f * broad + 0.1f * patches;

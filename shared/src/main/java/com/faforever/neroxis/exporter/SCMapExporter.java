@@ -348,11 +348,22 @@ public class SCMapExporter {
     }
 
     /**
-     * Writes the map wide textures and copies the strata that belong to the map
+     * Copies the strata that belong to the map and writes the map wide textures. Imported maps have neither, their
+     * textures stay where they are
      */
     public static void exportAdvancedTextures(Path folderPath, SCMap map) throws IOException {
+        Path texturePack = map.getTexturePack();
+        if (texturePack == null) {
+            return;
+        }
         Path layers = folderPath.resolve("env").resolve("layers");
         Files.createDirectories(layers);
+        try (Stream<Path> files = Files.list(texturePack.resolve("layers"))) {
+            for (Path file : files.toList()) {
+                Files.copy(file, layers.resolve(file.getFileName().toString()), StandardCopyOption.REPLACE_EXISTING);
+            }
+        }
+        // After the pack, so none of its files can replace what was made for this map
         ImageUtil.writeMipMappedDDS(Objects.requireNonNull(map.getMapInfoTexture()), layers.resolve(MAP_INFO_DDS));
         ImageUtil.writeMipMappedDDS(Objects.requireNonNull(map.getMapNormalTexture()), layers.resolve(MAP_NORMAL_DDS));
         ImageUtil.writeMipMappedDDS(Objects.requireNonNull(map.getMapTintTexture()), layers.resolve(MAP_TINT_DDS));
@@ -360,13 +371,6 @@ public class SCMapExporter {
         int[][] skyCube = map.getSkyCube();
         if (skyCube != null) {
             ImageUtil.writeCubeDDS(skyCube, layers.resolve(SCMap.SKY_CUBE_DDS));
-        }
-
-        Path texturePack = Objects.requireNonNull(map.getTexturePack());
-        try (Stream<Path> files = Files.list(texturePack.resolve("layers"))) {
-            for (Path file : files.toList()) {
-                Files.copy(file, layers.resolve(file.getFileName().toString()), StandardCopyOption.REPLACE_EXISTING);
-            }
         }
     }
 
