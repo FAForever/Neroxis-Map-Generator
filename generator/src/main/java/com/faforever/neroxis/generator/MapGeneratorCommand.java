@@ -104,6 +104,8 @@ public class MapGeneratorCommand implements Callable<Integer> {
     private VisualizeMixin visualizeMixin = new VisualizeMixin();
     @Option(names = "--preview-path", order = 10000, description = "Folder to save the map previews to")
     private @Nullable Path previewFolder;
+    @Option(names = "--texture-pack", order = 10001, description = "Folder with height mapped textures per biome. Textures the map for the Terrain402 shader. Not part of the map name, so the same option is needed to recreate the map")
+    private @Nullable Path texturePack;
     @CommandLine.Mixin
     private OutputFolderMixin outputFolderMixin = new OutputFolderMixin();
 
@@ -119,6 +121,11 @@ public class MapGeneratorCommand implements Callable<Integer> {
     }
 
     static GenerationResults generate(MapNameParameters mapNameParameters, boolean debug, boolean visualize) {
+        return generate(mapNameParameters, debug, visualize, null);
+    }
+
+    static GenerationResults generate(MapNameParameters mapNameParameters, boolean debug, boolean visualize,
+                                      @Nullable Path texturePack) {
         RandomGenerator.SplittableGenerator random = mapNameParameters.createRandom();
         MapStyle mapStyle;
         if (mapNameParameters.mode() instanceof MapNameParameters.Casual(_, MapStyle specifiedMapStyle) &&
@@ -163,7 +170,8 @@ public class MapGeneratorCommand implements Callable<Integer> {
 
         GenerationResults generationResults = MapGenerator.generate(generatorParameters, random.split(),
                                                                     debug && mapNameParameters.allowDebug(),
-                                                                    visualize && mapNameParameters.allowDebug());
+                                                                    visualize && mapNameParameters.allowDebug(),
+                                                                    texturePack);
         SCMap map = generationResults.map();
 
         StringBuilder descriptionBuilder = new StringBuilder();
@@ -331,7 +339,7 @@ public class MapGeneratorCommand implements Callable<Integer> {
             System.out.println(GeneratedMapNameEncoder.encode(mapNameParameters));
 
             GenerationResults generationResults = generate(mapNameParameters, debugMixin.isDebug(),
-                                                           visualizeMixin.isVisualize());
+                                                           visualizeMixin.isVisualize(), texturePack);
 
             save(generationResults, mapNameParameters, outputFolderMixin.getOutputPath(), debugMixin.isDebug());
 
