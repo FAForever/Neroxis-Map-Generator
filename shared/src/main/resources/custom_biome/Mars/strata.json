@@ -1,0 +1,12 @@
+{
+  "strata": [
+    {"texture": "Desert/Layers/Des_SandDark", "color": "6c543c", "tilt": 17, "roughness": 0.86, "tileSize": 16, "previewColor": "6c543c"},
+    {"texture": "NewRealms/Layers/gravel_03", "color": "5c4834", "tilt": 19, "roughness": 0.82, "tileSize": 20, "previewColor": "5c4834"},
+    {"texture": "Red Barrens/Layers/RB_Rock", "color": "4a2419", "tilt": 31, "roughness": 0.62, "tileSize": 18, "previewColor": "4c251b"},
+    {"texture": "Desert/Layers/Des_Rock", "color": "5a3d2c", "tilt": 25, "roughness": 0.74, "tileSize": 16, "previewColor": "5b3e2d"},
+    {"texture": "Desert/Layers/Des_Gravel", "color": "5a3f2e", "tilt": 32, "roughness": 0.72, "tileSize": 9, "previewColor": "5d4130"},
+    {"texture": "Paradise/Layers/Sand000", "color": "786449", "tilt": 13, "roughness": 0.7, "tileSize": 8, "previewColor": "786449"},
+    {"texture": "Desert/Layers/Des_SandWet", "color": "664f3a", "tilt": 15, "roughness": 0.52, "tileSize": 10, "previewColor": "664f3a"}
+  ],
+  "terrainTypes": [8, 8, 154, 154, 8, 40, 221, 223]
+}

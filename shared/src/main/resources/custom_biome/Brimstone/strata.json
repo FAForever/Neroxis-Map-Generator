@@ -1,0 +1,12 @@
+{
+  "strata": [
+    {"texture": "Red Barrens/Layers/RB_Sand", "color": "4e2314", "tilt": 18, "roughness": 0.86, "tileSize": 14, "previewColor": "4e2314"},
+    {"texture": "Red Barrens/Layers/RB_Cracked", "color": "502618", "tilt": 20, "roughness": 0.8, "tileSize": 14, "previewColor": "502618"},
+    {"texture": "Red Barrens/Layers/RB_Rock09", "color": "3e2016", "tilt": 31, "roughness": 0.6, "tileSize": 18, "previewColor": "3f2118"},
+    {"texture": "Red Barrens/Layers/RB_Rock06", "color": "482418", "tilt": 26, "roughness": 0.74, "tileSize": 14, "previewColor": "492419"},
+    {"texture": "Lava/Layers/Lav_Gravel", "color": "48251a", "tilt": 32, "roughness": 0.7, "tileSize": 9, "previewColor": "4a261b"},
+    {"texture": "Red Barrens/Layers/RB_Sandwet", "color": "401b11", "tilt": 14, "roughness": 0.7, "tileSize": 10, "previewColor": "401b11"},
+    {"texture": "Red Barrens/Layers/RB_Sandwet", "color": "38170f", "tilt": 16, "roughness": 0.52, "tileSize": 10, "previewColor": "38170f"}
+  ],
+  "terrainTypes": [5, 6, 154, 154, 5, 6, 221, 223]
+}

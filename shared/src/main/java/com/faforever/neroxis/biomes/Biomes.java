@@ -4,10 +4,13 @@ import com.faforever.neroxis.util.FileUtil;
 import com.faforever.neroxis.util.serial.biome.DecalMaterials;
 import com.faforever.neroxis.util.serial.biome.LightingSettings;
 import com.faforever.neroxis.util.serial.biome.PropMaterials;
+import com.faforever.neroxis.util.serial.biome.SkyStyles;
+import com.faforever.neroxis.util.serial.biome.StratumRecipes;
 import com.faforever.neroxis.util.serial.biome.TerrainMaterials;
 import com.faforever.neroxis.util.serial.biome.WaterSettings;
 
 import java.io.IOException;
+import java.util.List;
 
 public class Biomes {
     private static final String CUSTOM_BIOMES_DIR = "/custom_biome/";
@@ -55,5 +58,23 @@ public class Biomes {
 
         return new Biome(biomeName, terrainMaterials, propMaterials, decalMaterials, waterSettings,
                          lightingSettings);
+    }
+
+    public static StratumRecipes loadStratumRecipes(BiomeName biomeName) {
+        String path = CUSTOM_BIOMES_DIR + biomeName.getFolderName() + "/strata.json";
+        try {
+            return FileUtil.deserialize(path, StratumRecipes.class);
+        } catch (IOException e) {
+            throw new RuntimeException("An error occurred while loading %s".formatted(path), e);
+        }
+    }
+
+    public static List<SkyStyles.SkyStyle> loadSkies(BiomeName biomeName) {
+        String path = CUSTOM_BIOMES_DIR + biomeName.getFolderName() + "/skies.json";
+        try {
+            return FileUtil.deserialize(path, SkyStyles.class).skies();
+        } catch (IOException e) {
+            throw new RuntimeException("An error occurred while loading %s".formatted(path), e);
+        }
     }
 }

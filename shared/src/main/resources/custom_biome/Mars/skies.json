@@ -1,0 +1,85 @@
+{
+  "skies": [
+    {
+      "name": "Martian noon",
+      "horizon": {
+        "x": 0.74,
+        "y": 0.46,
+        "z": 0.26
+      },
+      "zenith": {
+        "x": 0.34,
+        "y": 0.2,
+        "z": 0.15
+      },
+      "clouds": 2.0,
+      "cloudColor": {
+        "x": 0.95,
+        "y": 0.62,
+        "z": 0.4
+      },
+      "haze": 0.9,
+      "dust": 0.45,
+      "stars": 0,
+      "bodies": [
+        {
+          "kind": "PALE_MOON",
+          "degrees": 4,
+          "elevation": 20
+        }
+      ]
+    },
+    {
+      "name": "Thin air",
+      "horizon": {
+        "x": 0.6,
+        "y": 0.38,
+        "z": 0.26
+      },
+      "zenith": {
+        "x": 0.13,
+        "y": 0.09,
+        "z": 0.11
+      },
+      "clouds": 1.2,
+      "cloudColor": {
+        "x": 0.8,
+        "y": 0.52,
+        "z": 0.38
+      },
+      "haze": 0.6,
+      "dust": 0.4,
+      "stars": 60,
+      "bodies": [
+        {
+          "kind": "ORANGE_PLANET",
+          "degrees": 15,
+          "elevation": 13
+        }
+      ]
+    },
+    {
+      "name": "Dust storm",
+      "horizon": {
+        "x": 0.68,
+        "y": 0.4,
+        "z": 0.2
+      },
+      "zenith": {
+        "x": 0.46,
+        "y": 0.26,
+        "z": 0.14
+      },
+      "clouds": 4.6,
+      "cloudColor": {
+        "x": 0.78,
+        "y": 0.46,
+        "z": 0.25
+      },
+      "haze": 1.4,
+      "dust": 0.6,
+      "stars": 0,
+      "bodies": []
+    }
+  ]
+}

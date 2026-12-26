@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+import static com.faforever.neroxis.map.SCMap.ADVANCED_SHADER_NAME;
 import static com.faforever.neroxis.map.SCMap.LEGACY_SHADER_NAME;
 import static com.faforever.neroxis.map.SCMap.PBR_SHADER_NAME;
 
@@ -26,6 +27,8 @@ public class MapExporter {
                 SCMapExporter.exportMapInfoTexture(folderPath.resolve(map.getFolderName()), map);
                 SCMapExporter.exportMapNormalTexture(folderPath.resolve(map.getFolderName()), map);
                 SCMapExporter.exportPBR(folderPath.resolve(map.getFolderName()), map);
+            } else if (map.getTerrainShaderPath().equals(ADVANCED_SHADER_NAME)) {
+                SCMapExporter.exportAdvancedTextures(mapPath, map);
             }
             if (exportPreview) {
                 SCMapExporter.exportPreview(mapPath, map);

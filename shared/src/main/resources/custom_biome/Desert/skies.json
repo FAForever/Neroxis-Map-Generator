@@ -1,0 +1,85 @@
+{
+  "skies": [
+    {
+      "name": "Dusty noon",
+      "horizon": {
+        "x": 0.8,
+        "y": 0.7,
+        "z": 0.54
+      },
+      "zenith": {
+        "x": 0.28,
+        "y": 0.42,
+        "z": 0.6
+      },
+      "clouds": 1.6,
+      "cloudColor": {
+        "x": 1,
+        "y": 0.95,
+        "z": 0.86
+      },
+      "haze": 0.8,
+      "dust": 0.45,
+      "stars": 0,
+      "bodies": [
+        {
+          "kind": "PALE_MOON",
+          "degrees": 5,
+          "elevation": 17
+        }
+      ]
+    },
+    {
+      "name": "Desert dawn",
+      "horizon": {
+        "x": 0.88,
+        "y": 0.62,
+        "z": 0.42
+      },
+      "zenith": {
+        "x": 0.26,
+        "y": 0.3,
+        "z": 0.48
+      },
+      "clouds": 2.2,
+      "cloudColor": {
+        "x": 1.05,
+        "y": 0.8,
+        "z": 0.62
+      },
+      "haze": 0.7,
+      "dust": 0.35,
+      "stars": 0,
+      "bodies": [
+        {
+          "kind": "PALE_MOON",
+          "degrees": 7,
+          "elevation": 14
+        }
+      ]
+    },
+    {
+      "name": "Sandstorm",
+      "horizon": {
+        "x": 0.72,
+        "y": 0.55,
+        "z": 0.36
+      },
+      "zenith": {
+        "x": 0.46,
+        "y": 0.37,
+        "z": 0.27
+      },
+      "clouds": 4.2,
+      "cloudColor": {
+        "x": 0.84,
+        "y": 0.66,
+        "z": 0.45
+      },
+      "haze": 1.3,
+      "dust": 0.6,
+      "stars": 0,
+      "bodies": []
+    }
+  ]
+}

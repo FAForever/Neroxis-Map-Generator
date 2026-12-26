@@ -1,0 +1,12 @@
+{
+  "strata": [
+    {"texture": "NewRealms/Layers/gravel_01", "color": "323033", "tilt": 20, "roughness": 0.78, "tileSize": 22, "previewColor": "323033"},
+    {"texture": "NewRealms/Layers/mud_02", "color": "2e2a2b", "tilt": 15, "roughness": 0.8, "tileSize": 22, "previewColor": "2e2a2b"},
+    {"texture": "Crystalline/Layers/Cryst_Rock01", "color": "262b2f", "tilt": 32, "roughness": 0.55, "tileSize": 16, "previewColor": "272c30"},
+    {"texture": "Crystalline/Layers/Cr_Rock002b", "color": "2c3136", "tilt": 26, "roughness": 0.58, "tileSize": 16, "previewColor": "2c3237"},
+    {"texture": "Lava/Layers/Lav_Rock04", "color": "2c2e36", "tilt": 32, "roughness": 0.56, "tileSize": 9, "previewColor": "2d2f38"},
+    {"texture": "Evergreen/Layers/RockMed", "color": "363838", "tilt": 22, "roughness": 0.66, "tileSize": 10, "previewColor": "363838"},
+    {"texture": "Tundra/Layers/Tund_Rock", "color": "2e3236", "tilt": 18, "roughness": 0.5, "tileSize": 10, "previewColor": "2e3236"}
+  ],
+  "terrainTypes": [8, 8, 154, 154, 8, 40, 221, 223]
+}

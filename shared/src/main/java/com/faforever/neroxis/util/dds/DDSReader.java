@@ -310,21 +310,21 @@ public final class DDSReader {
                     int t1 = (buffer[index] & 0x0C) >> 2;
                     int t2 = (buffer[index] & 0x30) >> 4;
                     int t3 = (buffer[index++] & 0xC0) >> 6;
-                    pixels[4 * width * i + 4 * j + width * k] = getDXTColor(c0, c1, alphaTable[4 * k], t0, order);
+                    pixels[4 * width * i + 4 * j + width * k] = getOpaqueDXTColor(c0, c1, alphaTable[4 * k], t0, order);
                     if (4 * j + 1 >= width) {
                         continue;
                     }
-                    pixels[4 * width * i + 4 * j + width * k + 1] = getDXTColor(c0, c1, alphaTable[4 * k + 1], t1,
+                    pixels[4 * width * i + 4 * j + width * k + 1] = getOpaqueDXTColor(c0, c1, alphaTable[4 * k + 1], t1,
                                                                                 order);
                     if (4 * j + 2 >= width) {
                         continue;
                     }
-                    pixels[4 * width * i + 4 * j + width * k + 2] = getDXTColor(c0, c1, alphaTable[4 * k + 2], t2,
+                    pixels[4 * width * i + 4 * j + width * k + 2] = getOpaqueDXTColor(c0, c1, alphaTable[4 * k + 2], t2,
                                                                                 order);
                     if (4 * j + 3 >= width) {
                         continue;
                     }
-                    pixels[4 * width * i + 4 * j + width * k + 3] = getDXTColor(c0, c1, alphaTable[4 * k + 3], t3,
+                    pixels[4 * width * i + 4 * j + width * k + 3] = getOpaqueDXTColor(c0, c1, alphaTable[4 * k + 3], t3,
                                                                                 order);
                 }
             }
@@ -379,25 +379,25 @@ public final class DDSReader {
                     int t1 = (buffer[index] & 0x0C) >> 2;
                     int t2 = (buffer[index] & 0x30) >> 4;
                     int t3 = (buffer[index++] & 0xC0) >> 6;
-                    pixels[4 * width * i + 4 * j + width * k] = getDXTColor(c0, c1,
+                    pixels[4 * width * i + 4 * j + width * k] = getOpaqueDXTColor(c0, c1,
                                                                             getDXT5Alpha(a0, a1, alphaTable[4 * k]), t0,
                                                                             order);
                     if (4 * j + 1 >= width) {
                         continue;
                     }
-                    pixels[4 * width * i + 4 * j + width * k + 1] = getDXTColor(c0, c1, getDXT5Alpha(a0, a1, alphaTable[
+                    pixels[4 * width * i + 4 * j + width * k + 1] = getOpaqueDXTColor(c0, c1, getDXT5Alpha(a0, a1, alphaTable[
                             4 * k
                             + 1]), t1, order);
                     if (4 * j + 2 >= width) {
                         continue;
                     }
-                    pixels[4 * width * i + 4 * j + width * k + 2] = getDXTColor(c0, c1, getDXT5Alpha(a0, a1, alphaTable[
+                    pixels[4 * width * i + 4 * j + width * k + 2] = getOpaqueDXTColor(c0, c1, getDXT5Alpha(a0, a1, alphaTable[
                             4 * k
                             + 2]), t2, order);
                     if (4 * j + 3 >= width) {
                         continue;
                     }
-                    pixels[4 * width * i + 4 * j + width * k + 3] = getDXTColor(c0, c1, getDXT5Alpha(a0, a1, alphaTable[
+                    pixels[4 * width * i + 4 * j + width * k + 3] = getOpaqueDXTColor(c0, c1, getDXT5Alpha(a0, a1, alphaTable[
                             4 * k
                             + 3]), t3, order);
                 }
@@ -587,6 +587,19 @@ public final class DDSReader {
             case 2 -> (c0 > c1) ? getDXTColor2_1(c0, c1, a, order) : getDXTColor1_1(c0, c1, a, order);
             case 3 -> (c0 > c1) ? getDXTColor2_1(c1, c0, a, order) : 0;
             default -> 0;
+        };
+    }
+
+    /**
+     * Blocks with their own alpha always have four colors, only DXT1 uses the order of the first two to tell that one
+     * is transparent
+     */
+    private static int getOpaqueDXTColor(int c0, int c1, int a, int t, Order order) {
+        return switch (t) {
+            case 0 -> getDXTColor1(c0, a, order);
+            case 1 -> getDXTColor1(c1, a, order);
+            case 2 -> getDXTColor2_1(c0, c1, a, order);
+            default -> getDXTColor2_1(c1, c0, a, order);
         };
     }
 

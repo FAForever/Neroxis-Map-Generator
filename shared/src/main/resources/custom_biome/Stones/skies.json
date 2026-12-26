@@ -1,0 +1,62 @@
+{
+  "skies": [
+    {
+      "name": "Amber noon",
+      "horizon": {
+        "x": 0.86,
+        "y": 0.62,
+        "z": 0.38
+      },
+      "zenith": {
+        "x": 0.36,
+        "y": 0.31,
+        "z": 0.38
+      },
+      "clouds": 2.2,
+      "cloudColor": {
+        "x": 1.05,
+        "y": 0.82,
+        "z": 0.58
+      },
+      "haze": 0.9,
+      "dust": 0.3,
+      "stars": 0,
+      "bodies": [
+        {
+          "kind": "PALE_MOON",
+          "degrees": 6,
+          "elevation": 17
+        }
+      ]
+    },
+    {
+      "name": "Copper haze",
+      "horizon": {
+        "x": 0.74,
+        "y": 0.48,
+        "z": 0.28
+      },
+      "zenith": {
+        "x": 0.24,
+        "y": 0.17,
+        "z": 0.2
+      },
+      "clouds": 3.0,
+      "cloudColor": {
+        "x": 0.92,
+        "y": 0.62,
+        "z": 0.42
+      },
+      "haze": 1.1,
+      "dust": 0.35,
+      "stars": 30,
+      "bodies": [
+        {
+          "kind": "ORANGE_PLANET",
+          "degrees": 12,
+          "elevation": 14
+        }
+      ]
+    }
+  ]
+}

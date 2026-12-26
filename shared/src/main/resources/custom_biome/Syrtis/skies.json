@@ -1,0 +1,62 @@
+{
+  "skies": [
+    {
+      "name": "Red haze",
+      "horizon": {
+        "x": 0.64,
+        "y": 0.32,
+        "z": 0.21
+      },
+      "zenith": {
+        "x": 0.2,
+        "y": 0.09,
+        "z": 0.1
+      },
+      "clouds": 2.6,
+      "cloudColor": {
+        "x": 0.84,
+        "y": 0.46,
+        "z": 0.34
+      },
+      "haze": 1.0,
+      "dust": 0.4,
+      "stars": 40,
+      "bodies": [
+        {
+          "kind": "ORANGE_PLANET",
+          "degrees": 16,
+          "elevation": 12
+        }
+      ]
+    },
+    {
+      "name": "Red evening",
+      "horizon": {
+        "x": 0.66,
+        "y": 0.34,
+        "z": 0.25
+      },
+      "zenith": {
+        "x": 0.18,
+        "y": 0.11,
+        "z": 0.12
+      },
+      "clouds": 2.0,
+      "cloudColor": {
+        "x": 0.86,
+        "y": 0.5,
+        "z": 0.4
+      },
+      "haze": 0.8,
+      "dust": 0.35,
+      "stars": 90,
+      "bodies": [
+        {
+          "kind": "ORANGE_PLANET",
+          "degrees": 12,
+          "elevation": 16
+        }
+      ]
+    }
+  ]
+}

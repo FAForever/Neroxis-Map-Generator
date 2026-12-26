@@ -1,0 +1,56 @@
+{
+  "skies": [
+    {
+      "name": "Mild day",
+      "horizon": {
+        "x": 0.72,
+        "y": 0.82,
+        "z": 0.84
+      },
+      "zenith": {
+        "x": 0.22,
+        "y": 0.42,
+        "z": 0.68
+      },
+      "clouds": 1.9,
+      "cloudColor": {
+        "x": 1.12,
+        "y": 1.1,
+        "z": 1.05
+      },
+      "haze": 0.8,
+      "dust": 0.15,
+      "stars": 0,
+      "bodies": [
+        {
+          "kind": "PALE_MOON",
+          "degrees": 5,
+          "elevation": 18
+        }
+      ]
+    },
+    {
+      "name": "Warm veil",
+      "horizon": {
+        "x": 0.86,
+        "y": 0.76,
+        "z": 0.64
+      },
+      "zenith": {
+        "x": 0.3,
+        "y": 0.4,
+        "z": 0.58
+      },
+      "clouds": 2.8,
+      "cloudColor": {
+        "x": 1.08,
+        "y": 0.96,
+        "z": 0.84
+      },
+      "haze": 1.0,
+      "dust": 0.2,
+      "stars": 0,
+      "bodies": []
+    }
+  ]
+}

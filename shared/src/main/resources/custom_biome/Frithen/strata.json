@@ -1,0 +1,12 @@
+{
+  "strata": [
+    {"texture": "Tundra/Layers/Tund_Snow", "color": "828c90", "tilt": 17, "roughness": 0.72, "tileSize": 16, "previewColor": "828c90"},
+    {"texture": "Tundra/Layers/Tund_Snow", "color": "788185", "tilt": 14, "roughness": 0.6, "tileSize": 16, "previewColor": "788185"},
+    {"texture": "Tundra/Layers/Tund_Rock", "color": "3a3e41", "tilt": 31, "roughness": 0.58, "tileSize": 18, "previewColor": "3c4043"},
+    {"texture": "Tundra/Layers/Tund_Rock02", "color": "5a6164", "tilt": 26, "roughness": 0.68, "tileSize": 14, "previewColor": "5b6366"},
+    {"texture": "Evergreen2/Layers/EG_Gravel2", "color": "54595c", "tilt": 32, "roughness": 0.68, "tileSize": 9, "previewColor": "575c60"},
+    {"texture": "Tundra/Layers/Tund_sandLight2", "color": "666c6f", "tilt": 14, "roughness": 0.66, "tileSize": 10, "previewColor": "666c6f"},
+    {"texture": "Evergreen/Layers/RockMed", "color": "5e6366", "tilt": 17, "roughness": 0.5, "tileSize": 10, "previewColor": "5e6366"}
+  ],
+  "terrainTypes": [200, 201, 153, 153, 200, 200, 221, 223]
+}

@@ -14,6 +14,11 @@ import java.util.Locale;
 
 public class GeneratedMapNameEncoder {
     public static final int NUM_BINS = 127;
+    /**
+     * Ends the names of maps with advanced textures. The look has to be part of the name, everybody creates the map from
+     * the name alone and has to get the same one
+     */
+    private static final String ADVANCED_TEXTURES_SUFFIX = "_adv";
     private static final Base32 ENCODER = Base32.builder()
                                                 .setLineLength(0)
                                                 .setPadding((byte) '=')
@@ -30,7 +35,9 @@ public class GeneratedMapNameEncoder {
     }
 
     public static MapNameParameters decode(String mapName) {
-        String[] nameArgs = verifyMapName(mapName);
+        boolean advancedTextures = mapName.toLowerCase(Locale.ROOT).endsWith(ADVANCED_TEXTURES_SUFFIX);
+        String[] nameArgs = verifyMapName(
+                advancedTextures ? mapName.substring(0, mapName.length() - ADVANCED_TEXTURES_SUFFIX.length()) : mapName);
         long seed = ByteBuffer.wrap(GeneratedMapNameEncoder.decodeToBytes(nameArgs[4])).getLong();
         int spawnCount = 6;
         int mapSize = 512;
@@ -77,7 +84,7 @@ public class GeneratedMapNameEncoder {
             }
         }
 
-        return new MapNameParameters(seed, spawnCount, mapSize, numTeams, mode);
+        return new MapNameParameters(seed, spawnCount, mapSize, numTeams, mode, advancedTextures);
     }
 
     private static String[] verifyMapName(String mapName) {
@@ -147,6 +154,8 @@ public class GeneratedMapNameEncoder {
             }
         };
 
-        return "neroxis_map_generator_%s_%s_%s".formatted(VERSION, seedString, optionString).toLowerCase(Locale.ROOT);
+        String suffix = mapNameParameters.advancedTextures() ? ADVANCED_TEXTURES_SUFFIX : "";
+        return "neroxis_map_generator_%s_%s_%s%s".formatted(VERSION, seedString, optionString, suffix)
+                                                  .toLowerCase(Locale.ROOT);
     }
 }

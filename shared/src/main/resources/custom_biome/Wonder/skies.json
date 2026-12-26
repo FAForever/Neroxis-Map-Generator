@@ -1,0 +1,62 @@
+{
+  "skies": [
+    {
+      "name": "Swamp light",
+      "horizon": {
+        "x": 0.54,
+        "y": 0.64,
+        "z": 0.5
+      },
+      "zenith": {
+        "x": 0.15,
+        "y": 0.28,
+        "z": 0.36
+      },
+      "clouds": 2.8,
+      "cloudColor": {
+        "x": 0.8,
+        "y": 0.92,
+        "z": 0.76
+      },
+      "haze": 1.1,
+      "dust": 0.25,
+      "stars": 0,
+      "bodies": [
+        {
+          "kind": "BLUE_PLANET",
+          "degrees": 13,
+          "elevation": 14
+        }
+      ]
+    },
+    {
+      "name": "Green dusk",
+      "horizon": {
+        "x": 0.4,
+        "y": 0.52,
+        "z": 0.36
+      },
+      "zenith": {
+        "x": 0.07,
+        "y": 0.13,
+        "z": 0.18
+      },
+      "clouds": 2.2,
+      "cloudColor": {
+        "x": 0.6,
+        "y": 0.76,
+        "z": 0.56
+      },
+      "haze": 0.9,
+      "dust": 0.25,
+      "stars": 70,
+      "bodies": [
+        {
+          "kind": "BLUE_PLANET",
+          "degrees": 16,
+          "elevation": 12
+        }
+      ]
+    }
+  ]
+}

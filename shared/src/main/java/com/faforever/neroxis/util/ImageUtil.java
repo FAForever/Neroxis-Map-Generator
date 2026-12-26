@@ -22,14 +22,18 @@ import java.awt.image.DataBuffer;
 import java.awt.image.DataBufferByte;
 import java.awt.image.Raster;
 import java.awt.image.WritableRaster;
+import java.io.BufferedOutputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.Arrays;
+import java.util.stream.IntStream;
 
 import static com.faforever.neroxis.util.jsquish.Squish.compressImage;
 
@@ -182,6 +186,202 @@ public class ImageUtil {
         Files.deleteIfExists(path);
         Files.write(path, ddsHeader.toBytes(), StandardOpenOption.CREATE);
         Files.write(path, imageBytes.array(), StandardOpenOption.APPEND);
+    }
+
+    /**
+     * Writes an uncompressed texture with all mip levels, so it neither flickers from afar nor loses precision
+     */
+    public static void writeMipMappedDDS(BufferedImage image, Path path) throws IOException {
+        int size = image.getWidth();
+        int levels = 32 - Integer.numberOfLeadingZeros(size);
+        int[] level = image.getRGB(0, 0, size, size, null, 0, size);
+        DDSHeader ddsHeader = new DDSHeader();
+        ddsHeader.setWidth(size);
+        ddsHeader.setHeight(size);
+        ddsHeader.setRGBBitCount(32);
+        ddsHeader.setBBitMask(0x000000FF);
+        ddsHeader.setGBitMask(0x0000FF00);
+        ddsHeader.setRBitMask(0x00FF0000);
+        ddsHeader.setABitMask(0xFF000000);
+        byte[] header = ddsHeader.toBytes();
+        ByteBuffer headerBuffer = ByteBuffer.wrap(header).order(ByteOrder.LITTLE_ENDIAN);
+        headerBuffer.putInt(8, headerBuffer.getInt(8) | DDSHeader.MIPMAPCOUNT_FLAG);
+        headerBuffer.putInt(28, levels);
+        headerBuffer.putInt(108, headerBuffer.getInt(108) | DDSHeader.COMPLEX_FLAG | DDSHeader.MIPMAP_FLAG);
+        try (OutputStream out = new BufferedOutputStream(Files.newOutputStream(path), 1 << 16)) {
+            out.write(header);
+            while (true) {
+                ByteBuffer bytes = ByteBuffer.allocate(size * size * 4).order(ByteOrder.LITTLE_ENDIAN);
+                bytes.asIntBuffer().put(level);
+                out.write(bytes.array());
+                if (size == 1) {
+                    break;
+                }
+                level = halve(level, size);
+                size /= 2;
+            }
+        }
+    }
+
+    /**
+     * @param channels red, green, blue and alpha from 0 to 255. The size has to be a power of two
+     * @return a compressed texture with all mip levels down to a single block
+     */
+    public static byte[] createMipMappedDXT5(int size, float[]... channels) {
+        int levels = Math.max(1, 30 - Integer.numberOfLeadingZeros(size));
+        DDSHeader ddsHeader = new DDSHeader();
+        ddsHeader.setWidth(size);
+        ddsHeader.setHeight(size);
+        ddsHeader.setFourCC("DXT5");
+        ByteBuffer header = ByteBuffer.wrap(ddsHeader.toBytes()).order(ByteOrder.LITTLE_ENDIAN);
+        header.putInt(8, header.getInt(8) | DDSHeader.MIPMAPCOUNT_FLAG | DDSHeader.LINEARSIZE_FLAG);
+        header.putInt(20, size * size);
+        header.putInt(28, levels);
+        header.putInt(108, header.getInt(108) | DDSHeader.COMPLEX_FLAG | DDSHeader.MIPMAP_FLAG);
+        ByteArrayOutputStream out = new ByteArrayOutputStream(size * size * 4 / 3 + 256);
+        out.writeBytes(header.array());
+        float[][] level = channels;
+        for (int levelSize = size; levelSize >= 4; levelSize /= 2) {
+            out.writeBytes(compressDXT5(level, levelSize));
+            if (levelSize > 4) {
+                level = halve(level, levelSize);
+            }
+        }
+        return out.toByteArray();
+    }
+
+    private static byte[] compressDXT5(float[][] channels, int size) {
+        // One byte for each pixel, so a row of blocks takes as many bytes as four rows have pixels
+        byte[] result = new byte[size * size];
+        IntStream.range(0, size / 4).parallel().forEach(row -> {
+            byte[] pixels = new byte[size * 4 * 4];
+            for (int i = 0; i < size * 4; i++) {
+                for (int channel = 0; channel < 4; channel++) {
+                    pixels[4 * i + channel] = (byte) Math.clamp(
+                            StrictMath.round(channels[channel][row * size * 4 + i]), 0, 255);
+                }
+            }
+            byte[] blocks = compressImage(pixels, size, 4, null, Squish.CompressionType.DXT5,
+                                          Squish.CompressionMethod.RANGE_FIT, Squish.CompressionMetric.UNIFORM, false);
+            for (int block = 0; block < size / 4; block++) {
+                fillSingleColor(pixels, block * 4, size, blocks, block * 16);
+            }
+            System.arraycopy(blocks, 0, result, row * size * 4, blocks.length);
+        });
+        return result;
+    }
+
+    /**
+     * Squish leaves blocks black that have only one color
+     */
+    private static void fillSingleColor(byte[] pixels, int column, int width, byte[] blocks, int offset) {
+        int first = 4 * column;
+        for (int y = 0; y < 4; y++) {
+            for (int x = 0; x < 4; x++) {
+                for (int channel = 0; channel < 3; channel++) {
+                    if (pixels[4 * (y * width + column + x) + channel] != pixels[first + channel]) {
+                        return;
+                    }
+                }
+            }
+        }
+        int red = ((pixels[first] & 0xff) * 31 + 127) / 255;
+        int green = ((pixels[first + 1] & 0xff) * 63 + 127) / 255;
+        int blue = ((pixels[first + 2] & 0xff) * 31 + 127) / 255;
+        int color = red << 11 | green << 5 | blue;
+        // Both colors are the same and all pixels use the first
+        ByteBuffer.wrap(blocks, offset + 8, 8).order(ByteOrder.LITTLE_ENDIAN)
+                  .putShort((short) color).putShort((short) color).putInt(0);
+    }
+
+    private static float[][] halve(float[][] channels, int size) {
+        int half = size / 2;
+        float[][] result = new float[channels.length][half * half];
+        for (int channel = 0; channel < channels.length; channel++) {
+            float[] from = channels[channel];
+            float[] to = result[channel];
+            for (int y = 0; y < half; y++) {
+                for (int x = 0; x < half; x++) {
+                    int i = 2 * y * size + 2 * x;
+                    to[y * half + x] = (from[i] + from[i + 1] + from[i + size] + from[i + size + 1]) / 4;
+                }
+            }
+        }
+        return result;
+    }
+
+    /**
+     * @return an uncompressed texture without mip levels
+     */
+    public static byte[] createRawDDS(int size, int[] argb) {
+        DDSHeader ddsHeader = new DDSHeader();
+        ddsHeader.setWidth(size);
+        ddsHeader.setHeight(size);
+        ddsHeader.setRGBBitCount(32);
+        ddsHeader.setBBitMask(0x000000FF);
+        ddsHeader.setGBitMask(0x0000FF00);
+        ddsHeader.setRBitMask(0x00FF0000);
+        ddsHeader.setABitMask(0xFF000000);
+        byte[] header = ddsHeader.toBytes();
+        ByteBuffer bytes = ByteBuffer.allocate(header.length + argb.length * 4).order(ByteOrder.LITTLE_ENDIAN);
+        bytes.put(header).asIntBuffer().put(argb);
+        return bytes.array();
+    }
+
+    /**
+     * @param faces square pictures in the order +x, -x, +y, -y, +z, -z
+     */
+    public static void writeCubeDDS(int[][] faces, Path path) throws IOException {
+        int size = Integer.highestOneBit((int) Math.round(Math.sqrt(faces[0].length)));
+        DDSHeader ddsHeader = new DDSHeader();
+        ddsHeader.setWidth(size);
+        ddsHeader.setHeight(size);
+        ddsHeader.setRGBBitCount(32);
+        ddsHeader.setBBitMask(0x000000FF);
+        ddsHeader.setGBitMask(0x0000FF00);
+        ddsHeader.setRBitMask(0x00FF0000);
+        ddsHeader.setABitMask(0xFF000000);
+        byte[] header = ddsHeader.toBytes();
+        ByteBuffer headerBuffer = ByteBuffer.wrap(header).order(ByteOrder.LITTLE_ENDIAN);
+        headerBuffer.putInt(8, headerBuffer.getInt(8) | DDSHeader.MIPMAPCOUNT_FLAG);
+        headerBuffer.putInt(28, 32 - Integer.numberOfLeadingZeros(size));
+        headerBuffer.putInt(108, headerBuffer.getInt(108) | DDSHeader.COMPLEX_FLAG | DDSHeader.MIPMAP_FLAG);
+        // Cube map with all six sides
+        headerBuffer.putInt(112, 0xFE00);
+        try (OutputStream out = new BufferedOutputStream(Files.newOutputStream(path), 1 << 16)) {
+            out.write(header);
+            for (int[] face : faces) {
+                int[] level = face;
+                for (int levelSize = size; levelSize >= 1; levelSize /= 2) {
+                    ByteBuffer bytes = ByteBuffer.allocate(levelSize * levelSize * 4).order(ByteOrder.LITTLE_ENDIAN);
+                    bytes.asIntBuffer().put(level);
+                    out.write(bytes.array());
+                    if (levelSize > 1) {
+                        level = halve(level, levelSize);
+                    }
+                }
+            }
+        }
+    }
+
+    private static int[] halve(int[] pixels, int size) {
+        int half = size / 2;
+        int[] result = new int[half * half];
+        for (int y = 0; y < half; y++) {
+            for (int x = 0; x < half; x++) {
+                int a = pixels[2 * y * size + 2 * x];
+                int b = pixels[2 * y * size + 2 * x + 1];
+                int c = pixels[(2 * y + 1) * size + 2 * x];
+                int d = pixels[(2 * y + 1) * size + 2 * x + 1];
+                int pixel = 0;
+                for (int shift = 0; shift < 32; shift += 8) {
+                    int sum = (a >>> shift & 0xff) + (b >>> shift & 0xff) + (c >>> shift & 0xff) + (d >>> shift & 0xff);
+                    pixel |= (sum + 2) / 4 << shift;
+                }
+                result[y * half + x] = pixel;
+            }
+        }
+        return result;
     }
 
     public static BufferedImage getMapInfoTexture(FloatMask waterDepth, FloatMask shadowMask) {

@@ -15,4 +15,8 @@ public class SpecifiedOptions {
             names = "--num-to-generate", order = 2, defaultValue = "1", description = "Number of maps to create"
     )
     private int numToGenerate = 1;
+    @CommandLine.Option(
+            names = "--advanced-textures", order = 3, description = "Texture the map for the Terrain402 shader. Becomes part of the map name and needs --game-path"
+    )
+    private boolean advancedTextures;
 }
