@@ -22,8 +22,10 @@ import java.awt.image.DataBuffer;
 import java.awt.image.DataBufferByte;
 import java.awt.image.Raster;
 import java.awt.image.WritableRaster;
+import java.io.BufferedOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.file.Files;
@@ -182,6 +184,97 @@ public class ImageUtil {
         Files.deleteIfExists(path);
         Files.write(path, ddsHeader.toBytes(), StandardOpenOption.CREATE);
         Files.write(path, imageBytes.array(), StandardOpenOption.APPEND);
+    }
+
+    /**
+     * Writes an uncompressed texture with all mip levels, so it neither flickers from afar nor loses precision
+     */
+    public static void writeMipMappedDDS(BufferedImage image, Path path) throws IOException {
+        int size = image.getWidth();
+        int levels = 32 - Integer.numberOfLeadingZeros(size);
+        int[] level = image.getRGB(0, 0, size, size, null, 0, size);
+        DDSHeader ddsHeader = new DDSHeader();
+        ddsHeader.setWidth(size);
+        ddsHeader.setHeight(size);
+        ddsHeader.setRGBBitCount(32);
+        ddsHeader.setBBitMask(0x000000FF);
+        ddsHeader.setGBitMask(0x0000FF00);
+        ddsHeader.setRBitMask(0x00FF0000);
+        ddsHeader.setABitMask(0xFF000000);
+        byte[] header = ddsHeader.toBytes();
+        ByteBuffer headerBuffer = ByteBuffer.wrap(header).order(ByteOrder.LITTLE_ENDIAN);
+        headerBuffer.putInt(8, headerBuffer.getInt(8) | DDSHeader.MIPMAPCOUNT_FLAG);
+        headerBuffer.putInt(28, levels);
+        headerBuffer.putInt(108, headerBuffer.getInt(108) | DDSHeader.COMPLEX_FLAG | DDSHeader.MIPMAP_FLAG);
+        try (OutputStream out = new BufferedOutputStream(Files.newOutputStream(path), 1 << 16)) {
+            out.write(header);
+            while (true) {
+                ByteBuffer bytes = ByteBuffer.allocate(size * size * 4).order(ByteOrder.LITTLE_ENDIAN);
+                bytes.asIntBuffer().put(level);
+                out.write(bytes.array());
+                if (size == 1) {
+                    break;
+                }
+                level = halve(level, size);
+                size /= 2;
+            }
+        }
+    }
+
+    /**
+     * @param faces square pictures in the order +x, -x, +y, -y, +z, -z
+     */
+    public static void writeCubeDDS(int[][] faces, Path path) throws IOException {
+        int size = Integer.highestOneBit((int) Math.round(Math.sqrt(faces[0].length)));
+        DDSHeader ddsHeader = new DDSHeader();
+        ddsHeader.setWidth(size);
+        ddsHeader.setHeight(size);
+        ddsHeader.setRGBBitCount(32);
+        ddsHeader.setBBitMask(0x000000FF);
+        ddsHeader.setGBitMask(0x0000FF00);
+        ddsHeader.setRBitMask(0x00FF0000);
+        ddsHeader.setABitMask(0xFF000000);
+        byte[] header = ddsHeader.toBytes();
+        ByteBuffer headerBuffer = ByteBuffer.wrap(header).order(ByteOrder.LITTLE_ENDIAN);
+        headerBuffer.putInt(8, headerBuffer.getInt(8) | DDSHeader.MIPMAPCOUNT_FLAG);
+        headerBuffer.putInt(28, 32 - Integer.numberOfLeadingZeros(size));
+        headerBuffer.putInt(108, headerBuffer.getInt(108) | DDSHeader.COMPLEX_FLAG | DDSHeader.MIPMAP_FLAG);
+        // Cube map with all six sides
+        headerBuffer.putInt(112, 0xFE00);
+        try (OutputStream out = new BufferedOutputStream(Files.newOutputStream(path), 1 << 16)) {
+            out.write(header);
+            for (int[] face : faces) {
+                int[] level = face;
+                for (int levelSize = size; levelSize >= 1; levelSize /= 2) {
+                    ByteBuffer bytes = ByteBuffer.allocate(levelSize * levelSize * 4).order(ByteOrder.LITTLE_ENDIAN);
+                    bytes.asIntBuffer().put(level);
+                    out.write(bytes.array());
+                    if (levelSize > 1) {
+                        level = halve(level, levelSize);
+                    }
+                }
+            }
+        }
+    }
+
+    private static int[] halve(int[] pixels, int size) {
+        int half = size / 2;
+        int[] result = new int[half * half];
+        for (int y = 0; y < half; y++) {
+            for (int x = 0; x < half; x++) {
+                int a = pixels[2 * y * size + 2 * x];
+                int b = pixels[2 * y * size + 2 * x + 1];
+                int c = pixels[(2 * y + 1) * size + 2 * x];
+                int d = pixels[(2 * y + 1) * size + 2 * x + 1];
+                int pixel = 0;
+                for (int shift = 0; shift < 32; shift += 8) {
+                    int sum = (a >>> shift & 0xff) + (b >>> shift & 0xff) + (c >>> shift & 0xff) + (d >>> shift & 0xff);
+                    pixel |= (sum + 2) / 4 << shift;
+                }
+                result[y * half + x] = pixel;
+            }
+        }
+        return result;
     }
 
     public static BufferedImage getMapInfoTexture(FloatMask waterDepth, FloatMask shadowMask) {

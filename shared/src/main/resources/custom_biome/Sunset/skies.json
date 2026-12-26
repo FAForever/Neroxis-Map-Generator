@@ -1,0 +1,62 @@
+{
+  "skies": [
+    {
+      "name": "Red sunset",
+      "horizon": {
+        "x": 1.0,
+        "y": 0.55,
+        "z": 0.27
+      },
+      "zenith": {
+        "x": 0.3,
+        "y": 0.34,
+        "z": 0.35
+      },
+      "clouds": 2.6,
+      "cloudColor": {
+        "x": 1.25,
+        "y": 0.7,
+        "z": 0.42
+      },
+      "haze": 1.0,
+      "dust": 0.12,
+      "stars": 20,
+      "bodies": [
+        {
+          "kind": "SUN",
+          "degrees": 12,
+          "elevation": -1
+        }
+      ]
+    },
+    {
+      "name": "Golden sunset",
+      "horizon": {
+        "x": 1.0,
+        "y": 0.69,
+        "z": 0.36
+      },
+      "zenith": {
+        "x": 0.35,
+        "y": 0.39,
+        "z": 0.44
+      },
+      "clouds": 2.3,
+      "cloudColor": {
+        "x": 1.25,
+        "y": 0.9,
+        "z": 0.58
+      },
+      "haze": 1.0,
+      "dust": 0.12,
+      "stars": 0,
+      "bodies": [
+        {
+          "kind": "SUN",
+          "degrees": 10,
+          "elevation": -1
+        }
+      ]
+    }
+  ]
+}

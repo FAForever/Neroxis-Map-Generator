@@ -1,0 +1,62 @@
+{
+  "skies": [
+    {
+      "name": "Clear night",
+      "horizon": {
+        "x": 0.17,
+        "y": 0.22,
+        "z": 0.32
+      },
+      "zenith": {
+        "x": 0.02,
+        "y": 0.03,
+        "z": 0.08
+      },
+      "clouds": 1.5,
+      "cloudColor": {
+        "x": 0.34,
+        "y": 0.4,
+        "z": 0.52
+      },
+      "haze": 0.7,
+      "dust": 0.12,
+      "stars": 220,
+      "bodies": [
+        {
+          "kind": "BLUE_PLANET",
+          "degrees": 15,
+          "elevation": 15
+        }
+      ]
+    },
+    {
+      "name": "Cold night",
+      "horizon": {
+        "x": 0.14,
+        "y": 0.24,
+        "z": 0.28
+      },
+      "zenith": {
+        "x": 0.02,
+        "y": 0.05,
+        "z": 0.08
+      },
+      "clouds": 2.6,
+      "cloudColor": {
+        "x": 0.3,
+        "y": 0.44,
+        "z": 0.48
+      },
+      "haze": 0.9,
+      "dust": 0.12,
+      "stars": 150,
+      "bodies": [
+        {
+          "kind": "BLUE_PLANET",
+          "degrees": 11,
+          "elevation": 20
+        }
+      ]
+    }
+  ]
+}

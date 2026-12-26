@@ -1,0 +1,85 @@
+{
+  "skies": [
+    {
+      "name": "Polar day",
+      "horizon": {
+        "x": 0.8,
+        "y": 0.87,
+        "z": 0.94
+      },
+      "zenith": {
+        "x": 0.34,
+        "y": 0.53,
+        "z": 0.76
+      },
+      "clouds": 2.0,
+      "cloudColor": {
+        "x": 1.15,
+        "y": 1.17,
+        "z": 1.2
+      },
+      "haze": 0.9,
+      "dust": 0.1,
+      "stars": 0,
+      "bodies": [
+        {
+          "kind": "GREY_MOON",
+          "degrees": 5,
+          "elevation": 16
+        }
+      ]
+    },
+    {
+      "name": "Polar twilight",
+      "horizon": {
+        "x": 0.66,
+        "y": 0.6,
+        "z": 0.72
+      },
+      "zenith": {
+        "x": 0.12,
+        "y": 0.18,
+        "z": 0.38
+      },
+      "clouds": 1.8,
+      "cloudColor": {
+        "x": 0.88,
+        "y": 0.8,
+        "z": 0.95
+      },
+      "haze": 0.8,
+      "dust": 0.1,
+      "stars": 90,
+      "bodies": [
+        {
+          "kind": "BLUE_PLANET",
+          "degrees": 11,
+          "elevation": 16
+        }
+      ]
+    },
+    {
+      "name": "Whiteout",
+      "horizon": {
+        "x": 0.8,
+        "y": 0.84,
+        "z": 0.88
+      },
+      "zenith": {
+        "x": 0.6,
+        "y": 0.67,
+        "z": 0.75
+      },
+      "clouds": 4.4,
+      "cloudColor": {
+        "x": 1.05,
+        "y": 1.08,
+        "z": 1.1
+      },
+      "haze": 1.5,
+      "dust": 0.1,
+      "stars": 0,
+      "bodies": []
+    }
+  ]
+}

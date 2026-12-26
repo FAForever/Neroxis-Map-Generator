@@ -41,6 +41,8 @@ import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Stream;
 
 import static com.faforever.neroxis.map.SCMap.PBR_SHADER_NAME;
 import static com.faforever.neroxis.util.EndianSwapper.swap;
@@ -51,6 +53,7 @@ public class SCMapExporter {
     public static final String PBR_DDS = "roughnessAndHeight.dds";
     public static final String MAP_INFO_DDS = "mapInfo.dds";
     public static final String MAP_NORMAL_DDS = "mapNormal.dds";
+    public static final String MAP_TINT_DDS = "mapTint.dds";
     private static DataOutputStream out;
 
     public static void exportSCMAP(Path folderPath, SCMap map) throws IOException {
@@ -104,7 +107,7 @@ public class SCMapExporter {
         writeLightingSettings(map.getBiome().lightingSettings());
 
         // water
-        writeWaterSettings(map.getBiome().waterSettings());
+        writeWaterSettings(map.getBiome().waterSettings(), map);
 
         // wave generators
         writeInt(map.getWaveGeneratorCount());
@@ -139,8 +142,8 @@ public class SCMapExporter {
                 writeFloat(map.getSize() + 1);
             } else {
                 TerrainMaterials.TextureScale textureScale = mapTerrainMaterials.textures().get(i);
-                writeStringNull(textureScale.path());
-                writeFloat(textureScale.scale());
+                writeStringNull(resolveTexturePath(textureScale.path(), map));
+                writeFloat(resolveTextureScale(textureScale.scale(), map));
             }
         }
         for (int i = 0; i < TerrainMaterials.TERRAIN_NORMAL_COUNT; i++) {
@@ -152,8 +155,8 @@ public class SCMapExporter {
                                     .replace("\\", "/"));
                 writeFloat(map.getSize() + 1);
             } else {
-                writeStringNull(textureScale.path());
-                writeFloat(textureScale.scale());
+                writeStringNull(resolveTexturePath(textureScale.path(), map));
+                writeFloat(resolveTextureScale(textureScale.scale(), map));
             }
         }
 
@@ -225,7 +228,7 @@ public class SCMapExporter {
         writeImageBytes(map.getTerrainType()); // terrain type data
 
         // additional skybox
-        if (map.getMinorVersion() >= 60) {
+        if (map.getMinorVersion() >= SCMap.SKYBOX_MINOR_VERSION) {
             writeSkyBox(map.getSkyBox());
         }
 
@@ -344,6 +347,42 @@ public class SCMapExporter {
         }
     }
 
+    /**
+     * Writes the map wide textures and copies the strata that belong to the map
+     */
+    public static void exportAdvancedTextures(Path folderPath, SCMap map) throws IOException {
+        Path layers = folderPath.resolve("env").resolve("layers");
+        Files.createDirectories(layers);
+        ImageUtil.writeMipMappedDDS(Objects.requireNonNull(map.getMapInfoTexture()), layers.resolve(MAP_INFO_DDS));
+        ImageUtil.writeMipMappedDDS(Objects.requireNonNull(map.getMapNormalTexture()), layers.resolve(MAP_NORMAL_DDS));
+        ImageUtil.writeMipMappedDDS(Objects.requireNonNull(map.getMapTintTexture()), layers.resolve(MAP_TINT_DDS));
+
+        int[][] skyCube = map.getSkyCube();
+        if (skyCube != null) {
+            ImageUtil.writeCubeDDS(skyCube, layers.resolve(SCMap.SKY_CUBE_DDS));
+        }
+
+        Path texturePack = Objects.requireNonNull(map.getTexturePack());
+        try (Stream<Path> files = Files.list(texturePack.resolve("layers"))) {
+            for (Path file : files.toList()) {
+                Files.copy(file, layers.resolve(file.getFileName().toString()), StandardCopyOption.REPLACE_EXISTING);
+            }
+        }
+    }
+
+    private static String resolveTexturePath(String path, SCMap map) {
+        return path.startsWith(SCMap.MAP_ENV_PREFIX) ? "/maps/" + map.getFolderName() + "/env/" +
+                                                 path.substring(SCMap.MAP_ENV_PREFIX.length()) : path;
+    }
+
+    /**
+     * A negative scale stands for a texture that covers the whole map. One unit more than the map tells the shader that
+     * stratum 7 holds map wide data, minus one keeps the exact size.
+     */
+    private static float resolveTextureScale(float scale, SCMap map) {
+        return scale == -1 ? map.getSize() : scale == -2 ? map.getSize() + 1 : scale;
+    }
+
     private static void writeFloat(float f) throws IOException {
         out.writeInt(swap(Float.floatToRawIntBits(f)));
     }
@@ -460,7 +499,7 @@ public class SCMapExporter {
         writeFloat(waveGenerator.getStripCount());
     }
 
-    private static void writeWaterSettings(WaterSettings waterSettings) throws IOException {
+    private static void writeWaterSettings(WaterSettings waterSettings, SCMap map) throws IOException {
         writeByte((byte) (waterSettings.waterPresent() ? 1 : 0));
         writeFloat(waterSettings.elevation());
         writeFloat(waterSettings.elevationDeep());
@@ -478,7 +517,7 @@ public class SCMapExporter {
         writeVector3f(waterSettings.sunColor());
         writeFloat(waterSettings.sunReflection());
         writeFloat(waterSettings.sunGlow());
-        writeStringNull(waterSettings.texPathCubemap());
+        writeStringNull(resolveTexturePath(waterSettings.texPathCubemap(), map));
         writeStringNull(waterSettings.texPathWaterRamp());
 
         // waves

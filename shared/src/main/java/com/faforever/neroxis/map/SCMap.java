@@ -40,6 +40,19 @@ import static com.faforever.neroxis.util.ImageUtil.scaleImage;
 @Data
 public class SCMap {
     public static final String PBR_SHADER_NAME = "Terrain250";
+    /**
+     * Blends all strata at once by height
+     */
+    public static final String ADVANCED_SHADER_NAME = "Terrain402";
+    /**
+     * Start of a texture path that points into the folder of the map
+     */
+    public static final String MAP_ENV_PREFIX = "@map/";
+    public static final String SKY_CUBE_DDS = "skyCube.dds";
+    /**
+     * First version of the format that has a skybox
+     */
+    public static final int SKYBOX_MINOR_VERSION = 60;
     public static final String LEGACY_SHADER_NAME = "TTerrainXP";
     public static final int SIGNATURE = 443572557;
     public static final int VERSION_MAJOR = 2;
@@ -100,6 +113,12 @@ public class SCMap {
     private BufferedImage terrainType;
     private @Nullable BufferedImage mapInfoTexture;
     private @Nullable BufferedImage mapNormalTexture;
+    private @Nullable BufferedImage mapTintTexture;
+    /**
+     * What the water reflects, one picture for each side of a cube
+     */
+    private int @Nullable [][] skyCube;
+    private @Nullable Path texturePack;
     private int cartographicContourInterval = 100;
     private int cartographicDeepWaterColor = new Color(71, 140, 181).getRGB();
     private int cartographicMapContourColor = new Color(0, 0, 0).getRGB();
@@ -503,6 +522,11 @@ public class SCMap {
                                           StrictMath.round(mapNormalTexture.getHeight() * contentScale));
         }
 
+        if (mapTintTexture != null) {
+            mapTintTexture = scaleImage(mapTintTexture, StrictMath.round(mapTintTexture.getWidth() * contentScale),
+                                        StrictMath.round(mapTintTexture.getHeight() * contentScale));
+        }
+
         if (mapInfoTexture != null) {
             mapInfoTexture = scaleImage(mapInfoTexture, StrictMath.round(mapInfoTexture.getWidth() * contentScale),
                                         StrictMath.round(mapInfoTexture.getHeight() * contentScale));
@@ -583,6 +607,13 @@ public class SCMap {
             mapNormalTexture = insertImageIntoNewImageOfSize(mapNormalTexture, StrictMath.round(
                     mapNormalTexture.getWidth() * boundsScale), StrictMath.round(
                     mapNormalTexture.getHeight() * boundsScale), topLeftOffset.multiply(mapNormalTextureScale));
+        }
+        if (mapTintTexture != null) {
+            float mapTintTextureScale = (float) mapTintTexture.getWidth() / size;
+            mapTintTexture = insertImageIntoNewImageOfSize(mapTintTexture,
+                                                           StrictMath.round(mapTintTexture.getWidth() * boundsScale),
+                                                           StrictMath.round(mapTintTexture.getHeight() * boundsScale),
+                                                           topLeftOffset.multiply(mapTintTextureScale));
         }
         if (mapInfoTexture != null) {
             float mapInfoTextureScale = (float) mapInfoTexture.getWidth() / size;
@@ -667,7 +698,9 @@ public class SCMap {
         setObjectHeights(getMexes());
         setObjectHeights(getProps());
         setObjectHeights(getDecals());
-        setObjectHeights(getWaveGenerators());
+        float waterElevation = biome.waterSettings().elevation();
+        waveGenerators.forEach(wave -> wave.setPosition(
+                new Vector3(wave.getPosition().x(), waterElevation, wave.getPosition().z())));
         armies.forEach(army -> army.getGroups().forEach(group -> setObjectHeights(group.getUnits())));
     }
 
