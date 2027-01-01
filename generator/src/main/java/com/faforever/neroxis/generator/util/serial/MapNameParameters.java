@@ -7,40 +7,18 @@ import org.jspecify.annotations.Nullable;
 import java.time.Instant;
 import java.util.SplittableRandom;
 
-public record MapNameParameters(
-        long seed,
-        int spawnCount,
-        int mapSize,
-        int numTeams,
-        Mode mode
-) implements SizeSpawnParameters {
+public sealed interface MapNameParameters extends SizeSpawnParameters {
 
-    public MapNameParameters {
-        if (mapSize % 64 != 0) {
-            throw new IllegalArgumentException("mapSize must be a multiple of 64");
-        }
+    long seed();
 
-        if (numTeams != 0 && spawnCount % numTeams != 0) {
-            throw new IllegalArgumentException(
-                    "Spawn Count `%d` not a multiple of Num Teams `%d`".formatted(spawnCount, numTeams));
-        }
+    Mode mode();
 
-        if (numTeams != 0 &&
-            mode instanceof MapNameParameters.Casual casual &&
-            casual.terrainSymmetry() != null &&
-            casual.terrainSymmetry().getNumSymPoints() % numTeams != 0) {
-            throw new IllegalArgumentException(
-                    "Terrain symmetry `%s` not compatible with Num Teams `%d`".formatted(casual.terrainSymmetry(),
-                                                                                         numTeams));
-        }
+    default boolean allowDebug() {
+        return mode() instanceof Casual;
     }
 
-    public boolean allowDebug() {
-        return mode instanceof Casual;
-    }
-
-    public SplittableRandom createRandom() {
-        if (mode instanceof Competitive(long generationTime, _)) {
+    default SplittableRandom createRandom() {
+        if (mode() instanceof Competitive(long generationTime, _)) {
             return new SplittableRandom(
                     new SplittableRandom(seed()).nextLong() ^ new SplittableRandom(generationTime).nextLong());
         } else {
@@ -48,19 +26,78 @@ public record MapNameParameters(
         }
     }
 
-    @Override
-    public String toString() {
-        return """
-               Seed: %d
-               Spawns: %d
-               Map Size: %d
-               Num Teams: %d
-               %s""".formatted(seed, spawnCount, mapSize, numTeams, mode);
+    sealed interface Mode {}
+
+    record FromOptions(
+            long seed,
+            int spawnCount,
+            int mapSize,
+            int numTeams,
+            Mode mode
+    ) implements MapNameParameters {
+
+        public FromOptions {
+            if (mapSize % 64 != 0) {
+                throw new IllegalArgumentException("mapSize must be a multiple of 64");
+            }
+
+            if (numTeams != 0 && spawnCount % numTeams != 0) {
+                throw new IllegalArgumentException(
+                        "Spawn Count `%d` not a multiple of Num Teams `%d`".formatted(spawnCount, numTeams));
+            }
+
+            if (numTeams != 0 &&
+                mode instanceof MapNameParameters.Casual casual &&
+                casual.terrainSymmetry() != null &&
+                casual.terrainSymmetry().getNumSymPoints() % numTeams != 0) {
+                throw new IllegalArgumentException(
+                        "Terrain symmetry `%s` not compatible with Num Teams `%d`".formatted(casual.terrainSymmetry(),
+                                                                                             numTeams));
+            }
+        }
+
+        @Override
+        public String toString() {
+            return """
+                   Seed: %d
+                   Spawns: %d
+                   Map Size: %d
+                   Num Teams: %d
+                   %s""".formatted(seed, spawnCount, mapSize, numTeams, mode);
+        }
     }
 
-    public sealed interface Mode {}
+    record FromName(
+            FromOptions parameters,
+            String originalMapName
+    ) implements MapNameParameters {
+        @Override
+        public long seed() {
+            return parameters().seed();
+        }
 
-    public record Competitive(
+        @Override
+        public Mode mode() {
+            return parameters().mode();
+        }
+
+        @Override
+        public int spawnCount() {
+            return parameters().spawnCount();
+        }
+
+        @Override
+        public int numTeams() {
+            return parameters().numTeams();
+        }
+
+        @Override
+        public int mapSize() {
+            return parameters().mapSize();
+        }
+    }
+
+    record Competitive(
             long generationTime,
             Visibility visibility
     ) implements Mode {
@@ -79,7 +116,7 @@ public record MapNameParameters(
         }
     }
 
-    public record Casual(
+    record Casual(
             @Nullable
             Symmetry terrainSymmetry,
             @Nullable

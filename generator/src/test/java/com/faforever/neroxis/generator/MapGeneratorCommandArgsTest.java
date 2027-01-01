@@ -71,10 +71,13 @@ public class MapGeneratorCommandArgsTest {
         new CommandLine(instance).parseArgs("--map-name", "neroxis_map_generator_snapshot_aaaaaaaaaacne_aiea");
         MapNameParameters mapNameParameters = instance.createMapNameParameters();
 
+        assertInstanceOf(MapNameParameters.FromName.class, mapNameParameters);
         assertEquals(1234, mapNameParameters.seed());
         assertEquals(512, mapNameParameters.mapSize());
         assertEquals(2, mapNameParameters.spawnCount());
         assertEquals(2, mapNameParameters.numTeams());
+        assertEquals("neroxis_map_generator_snapshot_aaaaaaaaaacne_aiea",
+                     ((MapNameParameters.FromName) mapNameParameters).originalMapName());
     }
 
     @Test
@@ -87,6 +90,7 @@ public class MapGeneratorCommandArgsTest {
         assertInstanceOf(MapStyle.Custom.class, casual.mapStyle());
         MapStyle.Custom customStyle = (MapStyle.Custom) casual.mapStyle();
 
+        assertInstanceOf(MapNameParameters.FromName.class, mapNameParameters);
         assertEquals(seed, mapNameParameters.seed());
         assertEquals(mapName, GeneratedMapNameEncoder.encode(mapNameParameters));
         assertEquals(spawnCount, mapNameParameters.spawnCount());
@@ -99,6 +103,7 @@ public class MapGeneratorCommandArgsTest {
         assertEquals(propStyle, customStyle.propStyle());
         assertEquals(roundedReclaimDensity, customStyle.reclaimDensity());
         assertEquals(roundedResourceDensity, customStyle.resourceDensity());
+        assertEquals(mapName, ((MapNameParameters.FromName) mapNameParameters).originalMapName());
     }
 
     @Test
@@ -111,6 +116,7 @@ public class MapGeneratorCommandArgsTest {
         assertInstanceOf(MapStyle.Custom.class, casual.mapStyle());
         MapStyle.Custom customStyle = (MapStyle.Custom) casual.mapStyle();
 
+        assertInstanceOf(MapNameParameters.FromOptions.class, mapNameParameters);
         assertEquals(seed, mapNameParameters.seed());
         assertEquals(mapName, GeneratedMapNameEncoder.encode(mapNameParameters));
         assertEquals(spawnCount, mapNameParameters.spawnCount());
@@ -134,7 +140,9 @@ public class MapGeneratorCommandArgsTest {
         if (mapSize % 64 == 0) {
             new CommandLine(command).parseArgs("--map-size", sizeStringValue);
 
-            assertEquals(StrictMath.round(mapSize / 64f) * 64, command.createMapNameParameters().mapSize());
+            MapNameParameters mapNameParameters = command.createMapNameParameters();
+            assertInstanceOf(MapNameParameters.FromOptions.class, mapNameParameters);
+            assertEquals(StrictMath.round(mapSize / 64f) * 64, mapNameParameters.mapSize());
         } else {
             assertThrows(CommandLine.ParameterException.class,
                          () -> new CommandLine(command).parseArgs("--map-size", sizeStringValue));
@@ -150,7 +158,9 @@ public class MapGeneratorCommandArgsTest {
         if (mapSize % 64 == 0) {
             new CommandLine(command).parseArgs("--map-size", sizeStringValue);
 
-            assertEquals(StrictMath.round(mapSize / 64f) * 64, command.createMapNameParameters().mapSize());
+            MapNameParameters mapNameParameters = command.createMapNameParameters();
+            assertInstanceOf(MapNameParameters.FromOptions.class, mapNameParameters);
+            assertEquals(StrictMath.round(mapSize / 64f) * 64, mapNameParameters.mapSize());
         } else {
             assertThrows(CommandLine.ParameterException.class,
                          () -> new CommandLine(command).parseArgs("--map-size", sizeStringValue));
@@ -167,6 +177,7 @@ public class MapGeneratorCommandArgsTest {
             new CommandLine(command).parseArgs(args);
             MapNameParameters mapNameParameters = command.createMapNameParameters();
 
+            assertInstanceOf(MapNameParameters.FromOptions.class, mapNameParameters);
             assertInstanceOf(MapNameParameters.Casual.class, mapNameParameters.mode());
             MapNameParameters.Casual casual = (MapNameParameters.Casual) mapNameParameters.mode();
 

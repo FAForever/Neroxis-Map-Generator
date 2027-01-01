@@ -379,7 +379,7 @@ public class MapGeneratorCommand implements Callable<Integer> {
                                                                                                 generationOptions)) : new MapNameParameters.Competitive(
                 Instant.now().getEpochSecond(), visibility);
 
-        return new MapNameParameters(seed, spawnCount, mapSize, numTeams, mode);
+        return new MapNameParameters.FromOptions(seed, spawnCount, mapSize, numTeams, mode);
     }
 
     private void checkParameters(SpecifiedOptions specifiedOptions) {

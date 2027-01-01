@@ -23,6 +23,7 @@ import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.FieldSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import picocli.CommandLine;
 
@@ -30,6 +31,7 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.Locale;
 import java.util.SplittableRandom;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -38,6 +40,7 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @NullMarked
@@ -138,6 +141,14 @@ public class MapGeneratorCommandTest {
         assertEquals(0, (StrictMath.log(map.getSize()) / StrictMath.log(2)) % 1);
     }
 
+    private static void assertMapNameParametersEquivalent(MapNameParameters expected, MapNameParameters actual) {
+        assertEquals(expected.mode(), actual.mode());
+        assertEquals(expected.seed(), actual.seed());
+        assertEquals(expected.spawnCount(), actual.spawnCount());
+        assertEquals(expected.numTeams(), actual.numTeams());
+        assertEquals(expected.mapSize(), actual.mapSize());
+    }
+
     @RepeatedTest(NUM_DETERMINISM_REPEATS)
     public void TestDeterminism() throws IOException {
         MapGeneratorCommand instance1 = new MapGeneratorCommand();
@@ -161,7 +172,7 @@ public class MapGeneratorCommandTest {
         generationResults2.writePipelines(hash2OutputStream);
         String hashArray2 = hash2OutputStream.toString();
 
-        assertEquals(mapNameParameters1, mapNameParameters2);
+        assertMapNameParametersEquivalent(mapNameParameters1, mapNameParameters2);
         assertEquals(hashArray1, hashArray2);
         assertSCMapEquality(map1, map2);
         assertSCMapSymmetric(map1, generationResults1.symmetrySettings());
@@ -187,10 +198,63 @@ public class MapGeneratorCommandTest {
         generationResults2.writePipelines(hash2OutputStream);
         String hashArray2 = hash2OutputStream.toString();
 
-        assertEquals(mapNameParameters1, mapNameParameters2);
+        assertMapNameParametersEquivalent(mapNameParameters1, mapNameParameters2);
         assertEquals(hashArray1, hashArray2);
         assertSCMapEquality(map1, map2);
         assertSCMapSymmetric(map1, generationResults1.symmetrySettings());
+    }
+
+    @ParameterizedTest
+    @FieldSource("com.faforever.neroxis.generator.GeneratedMapNameEncoderTest#NON_CANONICAL_MAP_NAMES")
+    public void TestGeneratedMapKeepsSpecifiedMapName(String mapName) {
+        MapGeneratorCommand instance = new MapGeneratorCommand();
+        new CommandLine(instance).parseArgs("--map-name", mapName);
+        MapNameParameters mapNameParameters = instance.createMapNameParameters();
+
+        assertInstanceOf(MapNameParameters.FromName.class, mapNameParameters);
+        assertEquals(mapName, ((MapNameParameters.FromName) mapNameParameters).originalMapName());
+        assertEquals(mapName, GeneratedMapNameEncoder.encode(mapNameParameters));
+
+        GenerationResults generationResults = MapGeneratorCommand.generate(mapNameParameters, false, false);
+        SCMap map = generationResults.map();
+
+        assertEquals(mapName, map.getName());
+        assertEquals(mapName, map.getFolderName());
+        assertEquals(mapName, map.getFilePrefix());
+    }
+
+    @Test
+    public void TestNonCanonicalMapNameGeneratesSameMapAsCanonical() throws IOException {
+        MapGeneratorCommand instance1 = new MapGeneratorCommand();
+        new CommandLine(instance1).parseArgs(keywordArgs);
+        MapNameParameters mapNameParameters1 = instance1.createMapNameParameters();
+        GenerationResults generationResults1 = MapGeneratorCommand.generate(mapNameParameters1, false, false);
+        SCMap map1 = generationResults1.map();
+        ByteArrayOutputStream hash1OutputStream = new ByteArrayOutputStream();
+        generationResults1.writePipelines(hash1OutputStream);
+
+        String[] nameArgs = map1.getName().split("_");
+        for (int i = 4; i < nameArgs.length; i++) {
+            nameArgs[i] = nameArgs[i].toUpperCase(Locale.ROOT);
+        }
+        String nonCanonicalName = String.join("_", nameArgs);
+
+        MapGeneratorCommand instance2 = new MapGeneratorCommand();
+        new CommandLine(instance2).parseArgs("--map-name", nonCanonicalName);
+        MapNameParameters mapNameParameters2 = instance2.createMapNameParameters();
+        GenerationResults generationResults2 = MapGeneratorCommand.generate(mapNameParameters2, false, false);
+        SCMap map2 = generationResults2.map();
+        ByteArrayOutputStream hash2OutputStream = new ByteArrayOutputStream();
+        generationResults2.writePipelines(hash2OutputStream);
+
+        assertMapNameParametersEquivalent(mapNameParameters1, mapNameParameters2);
+        assertEquals(nonCanonicalName, map2.getName());
+        assertEquals(nonCanonicalName, map2.getFolderName());
+        assertEquals(nonCanonicalName, map2.getFilePrefix());
+        assertEquals(hash1OutputStream.toString(), hash2OutputStream.toString());
+        assertArrayEquals(ImageUtil.getImagePixels(map1.getHeightmap()), ImageUtil.getImagePixels(map2.getHeightmap()));
+        assertEquals(map1.getSpawns(), map2.getSpawns());
+        assertEquals(map1.getMexes(), map2.getMexes());
     }
 
     @Test
@@ -215,7 +279,7 @@ public class MapGeneratorCommandTest {
         generationResults2.writePipelines(hash2OutputStream);
         String hashArray2 = hash2OutputStream.toString();
 
-        assertEquals(mapNameParameters1, mapNameParameters2);
+        assertMapNameParametersEquivalent(mapNameParameters1, mapNameParameters2);
         assertEquals(hashArray1, hashArray2);
         assertSCMapEquality(map1, map2);
         assertSCMapSymmetric(map1, generationResults1.symmetrySettings());
@@ -243,7 +307,7 @@ public class MapGeneratorCommandTest {
         generationResults2.writePipelines(hash2OutputStream);
         String hashArray2 = hash2OutputStream.toString();
 
-        assertEquals(mapNameParameters1, mapNameParameters2);
+        assertMapNameParametersEquivalent(mapNameParameters1, mapNameParameters2);
         assertEquals(hashArray1, hashArray2);
         assertSCMapEquality(map1, map2);
         assertSCMapSymmetric(map1, generationResults1.symmetrySettings());
@@ -271,7 +335,7 @@ public class MapGeneratorCommandTest {
         generationResults2.writePipelines(hash2OutputStream);
         String hashArray2 = hash2OutputStream.toString();
 
-        assertEquals(mapNameParameters1, mapNameParameters2);
+        assertMapNameParametersEquivalent(mapNameParameters1, mapNameParameters2);
         assertEquals(hashArray1, hashArray2);
         assertSCMapEquality(map1, map2);
         assertSCMapSymmetric(map1, generationResults1.symmetrySettings());
@@ -299,7 +363,7 @@ public class MapGeneratorCommandTest {
         generationResults2.writePipelines(hash2OutputStream);
         String hashArray2 = hash2OutputStream.toString();
 
-        assertEquals(mapNameParameters1, mapNameParameters2);
+        assertMapNameParametersEquivalent(mapNameParameters1, mapNameParameters2);
         assertEquals(hashArray1, hashArray2);
         assertSCMapEquality(map1, map2);
         assertSCMapSymmetric(map1, generationResults1.symmetrySettings());
@@ -327,7 +391,7 @@ public class MapGeneratorCommandTest {
         generationResults2.writePipelines(hash2OutputStream);
         String hashArray2 = hash2OutputStream.toString();
 
-        assertEquals(mapNameParameters1, mapNameParameters2);
+        assertMapNameParametersEquivalent(mapNameParameters1, mapNameParameters2);
         assertEquals(hashArray1, hashArray2);
         assertSCMapEquality(map1, map2);
         assertSCMapSymmetric(map1, generationResults1.symmetrySettings());
@@ -357,7 +421,7 @@ public class MapGeneratorCommandTest {
         generationResults2.writePipelines(hash2OutputStream);
         String hashArray2 = hash2OutputStream.toString();
 
-        assertEquals(mapNameParameters1, mapNameParameters2);
+        assertMapNameParametersEquivalent(mapNameParameters1, mapNameParameters2);
         assertEquals(hashArray1, hashArray2);
         assertSCMapEquality(map1, map2);
         assertSCMapSymmetric(map1, generationResults1.symmetrySettings());
@@ -399,7 +463,7 @@ public class MapGeneratorCommandTest {
         generationResults2.writePipelines(hash2OutputStream);
         String hashArray2 = hash2OutputStream.toString();
 
-        assertEquals(mapNameParameters1, mapNameParameters2);
+        assertMapNameParametersEquivalent(mapNameParameters1, mapNameParameters2);
         assertEquals(hashArray1, hashArray2);
         assertSCMapEquality(map1, map2);
         if (generationResults1.symmetrySettings().spawnSymmetry().isPerfectSymmetry()) {
@@ -434,7 +498,7 @@ public class MapGeneratorCommandTest {
 
         assertEquals(terrainStyle, generationResults1.terrainStyle());
         assertEquals(generationResults1.terrainStyle(), generationResults2.terrainStyle());
-        assertEquals(mapNameParameters1, mapNameParameters2);
+        assertMapNameParametersEquivalent(mapNameParameters1, mapNameParameters2);
         assertEquals(hashArray1, hashArray2);
         assertSCMapEquality(map1, map2);
         assertSCMapSymmetric(map1, generationResults1.symmetrySettings());
@@ -467,7 +531,7 @@ public class MapGeneratorCommandTest {
 
         assertEquals(biomeName, generationResults1.biomeName());
         assertEquals(generationResults1.biomeName(), generationResults2.biomeName());
-        assertEquals(mapNameParameters1, mapNameParameters2);
+        assertMapNameParametersEquivalent(mapNameParameters1, mapNameParameters2);
         assertEquals(hashArray1, hashArray2);
         assertSCMapEquality(map1, map2);
         assertSCMapSymmetric(map1, generationResults1.symmetrySettings());
@@ -500,7 +564,7 @@ public class MapGeneratorCommandTest {
 
         assertEquals(resourceStyle, generationResults1.resourceStyle());
         assertEquals(generationResults1.resourceStyle(), generationResults2.resourceStyle());
-        assertEquals(mapNameParameters1, mapNameParameters2);
+        assertMapNameParametersEquivalent(mapNameParameters1, mapNameParameters2);
         assertEquals(hashArray1, hashArray2);
         assertSCMapEquality(map1, map2);
         assertSCMapSymmetric(map1, generationResults1.symmetrySettings());
@@ -533,7 +597,7 @@ public class MapGeneratorCommandTest {
 
         assertEquals(propStyle, generationResults1.propStyle());
         assertEquals(generationResults1.propStyle(), generationResults2.propStyle());
-        assertEquals(mapNameParameters1, mapNameParameters2);
+        assertMapNameParametersEquivalent(mapNameParameters1, mapNameParameters2);
         assertEquals(hashArray1, hashArray2);
         assertSCMapEquality(map1, map2);
         assertSCMapSymmetric(map1, generationResults1.symmetrySettings());
@@ -564,38 +628,7 @@ public class MapGeneratorCommandTest {
         generationResults2.writePipelines(hash2OutputStream);
         String hashArray2 = hash2OutputStream.toString();
 
-        assertEquals(mapNameParameters1, mapNameParameters2);
-        assertEquals(hashArray1, hashArray2);
-        assertSCMapEquality(map1, map2);
-        assertSCMapSymmetric(map1, generationResults1.symmetrySettings());
-    }
-
-    @RepeatedTest(NUM_DETERMINISM_REPEATS)
-    public void TestEqualityResourceDensitySpecified() throws IOException {
-        MapGeneratorCommand instance1 = new MapGeneratorCommand();
-
-        new CommandLine(instance1).parseArgs("--resource-density", String.valueOf(new SplittableRandom().nextFloat()),
-                                             "--map-size",
-                                             "256", "--spawn-count", "2");
-        MapNameParameters mapNameParameters1 = instance1.createMapNameParameters();
-        GenerationResults generationResults1 = MapGeneratorCommand.generate(mapNameParameters1, false, false);
-        SCMap map1 = generationResults1.map();
-        ByteArrayOutputStream hash1OutputStream = new ByteArrayOutputStream();
-        generationResults1.writePipelines(hash1OutputStream);
-        String hashArray1 = hash1OutputStream.toString();
-        String mapName = GeneratedMapNameEncoder.encode(mapNameParameters1);
-
-        MapGeneratorCommand instance2 = new MapGeneratorCommand();
-
-        new CommandLine(instance2).parseArgs("--map-name", mapName);
-        MapNameParameters mapNameParameters2 = instance2.createMapNameParameters();
-        GenerationResults generationResults2 = MapGeneratorCommand.generate(mapNameParameters2, false, false);
-        SCMap map2 = generationResults2.map();
-        ByteArrayOutputStream hash2OutputStream = new ByteArrayOutputStream();
-        generationResults2.writePipelines(hash2OutputStream);
-        String hashArray2 = hash2OutputStream.toString();
-
-        assertEquals(mapNameParameters1, mapNameParameters2);
+        assertMapNameParametersEquivalent(mapNameParameters1, mapNameParameters2);
         assertEquals(hashArray1, hashArray2);
         assertSCMapEquality(map1, map2);
         assertSCMapSymmetric(map1, generationResults1.symmetrySettings());
@@ -629,6 +662,37 @@ public class MapGeneratorCommandTest {
 
         assertArrayEquals(blankPreview.getRGB(0, 0, 256, 256, null, 0, 256),
                           mapPreview.getRGB(0, 0, 256, 256, null, 0, 256));
+    }
+
+    @RepeatedTest(NUM_DETERMINISM_REPEATS)
+    public void TestEqualityResourceDensitySpecified() throws IOException {
+        MapGeneratorCommand instance1 = new MapGeneratorCommand();
+
+        new CommandLine(instance1).parseArgs("--resource-density", String.valueOf(new SplittableRandom().nextFloat()),
+                                             "--map-size",
+                                             "256", "--spawn-count", "2");
+        MapNameParameters mapNameParameters1 = instance1.createMapNameParameters();
+        GenerationResults generationResults1 = MapGeneratorCommand.generate(mapNameParameters1, false, false);
+        SCMap map1 = generationResults1.map();
+        ByteArrayOutputStream hash1OutputStream = new ByteArrayOutputStream();
+        generationResults1.writePipelines(hash1OutputStream);
+        String hashArray1 = hash1OutputStream.toString();
+        String mapName = GeneratedMapNameEncoder.encode(mapNameParameters1);
+
+        MapGeneratorCommand instance2 = new MapGeneratorCommand();
+
+        new CommandLine(instance2).parseArgs("--map-name", mapName);
+        MapNameParameters mapNameParameters2 = instance2.createMapNameParameters();
+        GenerationResults generationResults2 = MapGeneratorCommand.generate(mapNameParameters2, false, false);
+        SCMap map2 = generationResults2.map();
+        ByteArrayOutputStream hash2OutputStream = new ByteArrayOutputStream();
+        generationResults2.writePipelines(hash2OutputStream);
+        String hashArray2 = hash2OutputStream.toString();
+
+        assertMapNameParametersEquivalent(mapNameParameters1, mapNameParameters2);
+        assertEquals(hashArray1, hashArray2);
+        assertSCMapEquality(map1, map2);
+        assertSCMapSymmetric(map1, generationResults1.symmetrySettings());
     }
 
     private void assertSCMapSymmetric(SCMap map, SymmetrySettings symmetrySettings) {

@@ -2,7 +2,6 @@ package com.faforever.neroxis.generator.util.serial;
 
 import com.faforever.neroxis.biomes.BiomeName;
 import com.faforever.neroxis.cli.VersionProvider;
-
 import com.faforever.neroxis.generator.MapNameException;
 import com.faforever.neroxis.map.Symmetry;
 import com.faforever.neroxis.util.MathUtil;
@@ -29,7 +28,7 @@ public class GeneratedMapNameEncoder {
         return ENCODER.decode(encoded);
     }
 
-    public static MapNameParameters decode(String mapName) {
+    public static MapNameParameters.FromName decode(String mapName) {
         String[] nameArgs = verifyMapName(mapName);
         long seed = ByteBuffer.wrap(GeneratedMapNameEncoder.decodeToBytes(nameArgs[4])).getLong();
         int spawnCount = 6;
@@ -77,7 +76,8 @@ public class GeneratedMapNameEncoder {
             }
         }
 
-        return new MapNameParameters(seed, spawnCount, mapSize, numTeams, mode);
+        return new MapNameParameters.FromName(
+                new MapNameParameters.FromOptions(seed, spawnCount, mapSize, numTeams, mode), mapName);
     }
 
     private static String[] verifyMapName(String mapName) {
@@ -104,6 +104,10 @@ public class GeneratedMapNameEncoder {
     }
 
     public static String encode(MapNameParameters mapNameParameters) {
+        if (mapNameParameters instanceof MapNameParameters.FromName fromName) {
+            return fromName.originalMapName();
+        }
+
         ByteBuffer seedBuffer = ByteBuffer.allocate(8);
         seedBuffer.putLong(mapNameParameters.seed());
         String seedString = GeneratedMapNameEncoder.encodeFromBytes(seedBuffer.array());
