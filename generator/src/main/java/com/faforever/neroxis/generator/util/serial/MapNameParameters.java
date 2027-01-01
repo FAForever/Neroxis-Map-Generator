@@ -95,6 +95,11 @@ public sealed interface MapNameParameters extends SizeSpawnParameters {
         public int mapSize() {
             return parameters().mapSize();
         }
+
+        @Override
+        public String toString() {
+            return parameters().toString();
+        }
     }
 
     record Competitive(
